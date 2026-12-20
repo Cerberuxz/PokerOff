@@ -1,3 +1,3 @@
 rootProject.name = "poker-advisor"
-include(":engine")
+include(":engine", ":vision")
 // Stage 3 will add: include(":app")

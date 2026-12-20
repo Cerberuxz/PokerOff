@@ -8,7 +8,8 @@ It reads the table and tells you **Fold, Call/Check or Raise** using statistics 
 | Stage | Scope | State |
 |-------|-------|-------|
 | 1 | Pure Kotlin engine: hand evaluator, equity simulator, decision logic, tests | Done (this repo) |
-| 2 | Screen recognition: cards, pot, bets, active players, action buttons | Planned |
+| 2a | Screen reader: hero + board cards, your-turn detection, CALL/CHECK label | Done (needs CI run) |
+| 2b | Pot, bet amounts, active opponent count (digit reading) | Planned |
 | 3 | Android app: MediaProjection capture + floating overlay | Planned |
 
 ## How the advice is computed
@@ -30,7 +31,7 @@ Opponents' cards are hidden, so equity assumes random hands. This is the best od
 
 ```bash
 gradle wrapper          # once, generates ./gradlew
-./gradlew :engine:test
+./gradlew test
 ./gradlew :engine:run --args="Jd 3d | 7d 5s 2s Jh | 3 | 80000 | 20000"
 ```
 Format: `hero | board | opponents | pot | toCall` (board blank for preflop).
@@ -38,6 +39,8 @@ Format: `hero | board | opponents | pot | toCall` (board blank for preflop).
 ## Layout
 
 ```
-engine/   pure Kotlin/JVM, no Android dependencies
+engine/   pure Kotlin/JVM poker maths, no Android dependencies
+vision/   screen reader (pure Kotlin) + glyph templates
+tools/    Python reference + build_templates.py
 docs/     architecture + development status
 ```

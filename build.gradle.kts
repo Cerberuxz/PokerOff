@@ -1,1 +1,3 @@
-// Root build file. Modules configure themselves.
+plugins {
+    kotlin("jvm") version "2.0.21" apply false
+}

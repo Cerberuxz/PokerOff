@@ -20,3 +20,9 @@ Based on the sample screenshots, the table layout is fixed per resolution, so us
 ## Android (Stage 3, planned)
 MediaProjection foreground service -> frame -> recognition -> engine (background thread) -> floating overlay (WindowManager).
 Suggestion only: no taps, gestures, Accessibility control or ADB automation.
+
+## Vision (Stage 2a, implemented)
+`Frame` (ARGB) -> `TableReader.read` -> `TableState`. Cards are read by extracting the rank glyph and the small suit pip
+in card-local coordinates (hero cards are tilted/scaled, constants in `TableReader`), normalising to 16x24 bitmaps and
+matching against `templates.txt`. Below a similarity threshold the card is `null` (unknown), never a guess.
+The Python reference in `tools/vis_ref.py` must stay in sync with `Glyphs.kt`.

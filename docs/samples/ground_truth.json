@@ -1,14 +1,95 @@
 {
-  "resolution": "2400x1080",
-  "note": "Hand-read from screenshots; pot/toCall values are what the UI labels show.",
-  "samples": [
-    {"file":"s01_preflop_call.jpg","hero":"Th Jc","board":"","buttons":["FOLD","CALL","RAISE"]},
-    {"file":"s02_preflop_waiting.jpg","hero":"Js 3h","board":"","buttons":["FOLD","CALL","CALL ANY"],"note":"not hero's turn (pre-select buttons)"},
-    {"file":"s03_preflop_raise_faced.jpg","hero":"Js 3h","board":"","buttons":["FOLD","CALL","RAISE"]},
-    {"file":"s04_flop_check.jpg","hero":"Jd 3d","board":"7d 5s 2s","pot":80000,"buttons":["FOLD","CHECK","RAISE"],"activeOpponents":2},
-    {"file":"s05_turn_pair.jpg","hero":"Jd 3d","board":"7d 5s 2s Jh","pot":80000,"buttons":["FOLD","CHECK","RAISE"],"activeOpponents":2},
-    {"file":"s06_flop_open_ender.jpg","hero":"Qc 4h","board":"Tc Ah Jc","pot":70000,"toCall":0,"buttons":["FOLD","CHECK","RAISE"],"activeOpponents":2},
-    {"file":"s07_turn_not_my_turn.jpg","hero":"Qc 4h","board":"Tc Ah Jc 9d","pot":70000,"buttons":[],"note":"no buttons shown: not hero's turn, no advice"},
-    {"file":"s08_river_check.jpg","hero":"Qc 4h","board":"Tc Ah Jc 9d 3s","pot":70000,"toCall":0,"buttons":["FOLD","CHECK","RAISE"],"activeOpponents":2}
-  ]
+ "resolution": "2400x1080",
+ "note": "Hand-read from screenshots; pot/toCall values are what the UI labels show.",
+ "samples": [
+  {
+   "file": "s01_preflop_call.jpg",
+   "hero": "Th Jc",
+   "board": "",
+   "buttons": [
+    "FOLD",
+    "CALL",
+    "RAISE"
+   ]
+  },
+  {
+   "file": "s02_preflop_waiting.jpg",
+   "hero": "Js 3h",
+   "board": "",
+   "buttons": [
+    "FOLD",
+    "CALL",
+    "CALL ANY"
+   ],
+   "note": "not hero's turn (pre-select buttons)"
+  },
+  {
+   "file": "s03_preflop_raise_faced.jpg",
+   "hero": "Js 3h",
+   "board": "",
+   "buttons": [
+    "FOLD",
+    "CALL",
+    "RAISE"
+   ]
+  },
+  {
+   "file": "s04_flop_check.jpg",
+   "hero": "Jd 3d",
+   "board": "7d 5s 2s",
+   "pot": 80000,
+   "buttons": [
+    "FOLD",
+    "CHECK",
+    "RAISE"
+   ],
+   "activeOpponents": 2
+  },
+  {
+   "file": "s05_turn_pair.jpg",
+   "hero": "Jd 3d",
+   "board": "7d 5s 2s Jh",
+   "pot": 80000,
+   "buttons": [
+    "FOLD",
+    "CHECK",
+    "RAISE"
+   ],
+   "activeOpponents": 2
+  },
+  {
+   "file": "s06_flop_open_ender.jpg",
+   "hero": "Qc 4h",
+   "board": "Tc Ah Jc",
+   "pot": 70000,
+   "toCall": 0,
+   "buttons": [
+    "FOLD",
+    "CHECK",
+    "RAISE"
+   ],
+   "activeOpponents": 2
+  },
+  {
+   "file": "s07_turn_not_my_turn.jpg",
+   "hero": "Qc 4h",
+   "board": "Tc Ah Jc 9d",
+   "pot": 70000,
+   "buttons": [],
+   "note": "no buttons shown: not hero's turn, no advice"
+  },
+  {
+   "file": "s08_river_check.jpg",
+   "hero": "Qc 4h",
+   "board": "Tc Ah Jc 9d 3s",
+   "pot": 70000,
+   "toCall": 0,
+   "buttons": [
+    "FOLD",
+    "CHECK",
+    "RAISE"
+   ],
+   "activeOpponents": 2
+  }
+ ]
 }
