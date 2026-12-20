@@ -5,7 +5,6 @@ import javax.imageio.ImageIO
 import poker.engine.Cards
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class TableReaderTest {
@@ -35,9 +34,13 @@ class TableReaderTest {
     @Test fun s07() = check("s07_turn_not_my_turn.jpg", "Qc 4h", "Tc Ah Jc 9d", false, null)
     @Test fun s08() = check("s08_river_check.jpg", "Qc 4h", "Tc Ah Jc 9d 3s", true, ButtonLabel.CHECK)
 
-    @Test fun templatesCoverSampleRanks() {
+    @Test fun s09() = check("s09_showdown_kh6c.jpg", "Kh 6c", "4s 7d 6d 2d Js", false, null)
+    @Test fun s10() = check("s10_preflop_78s.jpg", "7d 8d", "", true, ButtonLabel.CALL)
+    @Test fun s12() = check("s12_slider_174k.jpg", "9c 7d", "Ks 2c 3h", true, ButtonLabel.CHECK)
+    @Test fun s11() = check("s11_raise_slider_open.jpg", "Kh 6c", "", true, ButtonLabel.CALL)
+
+    @Test fun templatesCoverAllRanks() {
         val known = Templates.load().knownRanks()
-        assertTrue(known.containsAll("23457 9TJQA".replace(" ", "").toList()))
-        assertFalse('6' in known) // not seen yet: unknown ranks return null instead of a guess
+        assertTrue(known.containsAll(Cards.RANKS.toList()))
     }
 }

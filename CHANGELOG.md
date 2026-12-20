@@ -8,3 +8,8 @@
 - `vision` module: reads hero and board cards, detects your turn and CALL vs CHECK from a frame.
 - `tools/build_templates.py`: rebuilds glyph templates from `docs/samples` + `ground_truth.json`.
 - CI now runs all modules (`gradle test`).
+
+### Added (Stage 2b)
+- Pot and bet-pill reading (digit templates), active-opponent detection, raise-slider detection.
+- `Advisor.toGameState`: turns a read table into the engine's `GameState` (null when anything is unknown).
+- Samples 11-15 (raise slider) and digit template builder `tools/build_digits.py`.

@@ -151,9 +151,25 @@ internal object Glyphs {
         val big = comps.filter { it.area >= 60 }
         if (big.isEmpty()) return null
         val ftop = big[0].top
+        var fx0 = Int.MAX_VALUE
+        var fx1 = -1
+        for (p in big[0].idx) {
+            val x = p % bm.w
+            if (x < fx0) fx0 = x
+            if (x > fx1) fx1 = x
+        }
         val m = BooleanArray(bm.d.size)
         for (c in comps) {
-            if (c.area >= 20 && c.top < ftop + PIP_H) for (p in c.idx) m[p] = true
+            if (c.area < 20 || c.top >= ftop + PIP_H) continue
+            var cx0 = Int.MAX_VALUE
+            var cx1 = -1
+            for (p in c.idx) {
+                val x = p % bm.w
+                if (x < cx0) cx0 = x
+                if (x > cx1) cx1 = x
+            }
+            // must overlap the pip's own columns (ignores a face card's portrait edge)
+            if (cx1 >= fx0 && cx0 <= fx1) for (p in c.idx) m[p] = true
         }
         for (y in (ftop + PIP_H) until bm.h) for (x in 0 until bm.w) m[y * bm.w + x] = false
 

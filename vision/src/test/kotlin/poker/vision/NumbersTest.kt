@@ -1,0 +1,68 @@
+package poker.vision
+
+import java.io.File
+import javax.imageio.ImageIO
+import poker.engine.Cards
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class NumbersTest {
+    private val reader = TableReader()
+
+    private fun read(name: String): TableState {
+        val img = ImageIO.read(File("../docs/samples/$name"))
+        val px = IntArray(img.width * img.height)
+        img.getRGB(0, 0, img.width, img.height, px, 0, img.width)
+        return reader.read(Frame(img.width, img.height, px))
+    }
+
+    private fun check(file: String, pot: Long, bets: Map<Seat, Long>, active: Set<Seat>, slider: Boolean = false) {
+        val s = read(file)
+        assertEquals(pot, s.pot, "$file pot")
+        assertEquals(bets, s.bets.filterValues { it != null && it != 0L }, "$file bets")
+        assertEquals(active, s.activeSeats, "$file active seats")
+        assertEquals(slider, s.sliderOpen, "$file slider")
+        if (slider) assertNull(s.bets[Seat.R], "$file hidden seat bet is unknown")
+    }
+
+    @Test fun s01() = check("s01_preflop_call.jpg", 0, mapOf(Seat.TR to 20000L, Seat.L to 10000L), setOf(Seat.BL, Seat.L, Seat.TR))
+    @Test fun s02() = check("s02_preflop_waiting.jpg", 0, mapOf(Seat.BL to 20000L, Seat.HERO to 10000L), setOf(Seat.BL, Seat.R, Seat.TR))
+    @Test fun s03() = check("s03_preflop_raise_faced.jpg", 0,
+        mapOf(Seat.TR to 20000L, Seat.R to 20000L, Seat.BL to 20000L, Seat.HERO to 10000L), setOf(Seat.BL, Seat.R, Seat.TR))
+    @Test fun s04() = check("s04_flop_check.jpg", 80000, emptyMap(), setOf(Seat.BL, Seat.R, Seat.TR))
+    @Test fun s06() = check("s06_flop_open_ender.jpg", 70000, emptyMap(), setOf(Seat.L, Seat.R))
+    @Test fun s09() = check("s09_showdown_kh6c.jpg", 72000, emptyMap(), setOf(Seat.L, Seat.R, Seat.TR))
+    @Test fun s10() = check("s10_preflop_78s.jpg", 0,
+        mapOf(Seat.TR to 20000L, Seat.L to 20000L, Seat.HERO to 10000L), setOf(Seat.L, Seat.TR))
+    @Test fun s11() = check("s11_raise_slider_open.jpg", 0, mapOf(Seat.TR to 10000L), setOf(Seat.L, Seat.TL, Seat.TR), slider = true)
+    @Test fun s12() = check("s12_slider_174k.jpg", 80000, emptyMap(), setOf(Seat.BL, Seat.TL, Seat.TR), slider = true)
+
+    @Test fun sliderFrameIsNotUsedForAdvice() = assertNull(Advisor.toGameState(read("s12_slider_174k.jpg")))
+
+    @Test fun adviceInputPreflopFacingBet() {
+        // s10: hero 7d 8d, bets 20k/20k/10k(hero), two opponents still in, pot label 0
+        val g = assertNotNull(Advisor.toGameState(read("s10_preflop_78s.jpg")))
+        assertEquals(Cards.parseAll("7d 8d").toList(), g.hero.toList())
+        assertEquals(2, g.opponents)
+        assertEquals(50000L, g.pot)
+        assertEquals(10000L, g.toCall)
+    }
+
+    @Test fun adviceInputFlopCheck() {
+        val g = assertNotNull(Advisor.toGameState(read("s04_flop_check.jpg")))
+        assertEquals(3, g.opponents)
+        assertEquals(80000L, g.pot)
+        assertEquals(0L, g.toCall)
+        assertEquals(3, g.board.size)
+    }
+
+    @Test fun notYourTurnGivesNoAdvice() = assertNull(Advisor.toGameState(read("s07_turn_not_my_turn.jpg")))
+
+    @Test fun digitTemplatesIncludeAllDigits() {
+        val labels = Templates.load().digits.map { it.first }.toSet()
+        assertTrue(labels.containsAll("0123456789K$".toList()))
+    }
+}

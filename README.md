@@ -9,7 +9,7 @@ It reads the table and tells you **Fold, Call/Check or Raise** using statistics 
 |-------|-------|-------|
 | 1 | Pure Kotlin engine: hand evaluator, equity simulator, decision logic, tests | Done (this repo) |
 | 2a | Screen reader: hero + board cards, your-turn detection, CALL/CHECK label | Done (needs CI run) |
-| 2b | Pot, bet amounts, active opponent count (digit reading) | Planned |
+| 2b | Pot, bets, active opponents, raise-slider detection, `Advisor` (table -> engine input) | Done (needs CI run) |
 | 3 | Android app: MediaProjection capture + floating overlay | Planned |
 
 ## How the advice is computed

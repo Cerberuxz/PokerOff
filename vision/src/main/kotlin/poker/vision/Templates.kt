@@ -6,7 +6,8 @@ package poker.vision
  */
 class Templates internal constructor(
     internal val ranks: List<Pair<Char, BooleanArray>>,
-    internal val suits: List<Pair<Char, BooleanArray>>
+    internal val suits: List<Pair<Char, BooleanArray>>,
+    internal val digits: List<Pair<Char, BooleanArray>>
 ) {
     fun knownRanks(): Set<Char> = ranks.map { it.first }.toSet()
 
@@ -16,19 +17,29 @@ class Templates internal constructor(
                 ?: error("templates.txt missing from resources")
             val ranks = ArrayList<Pair<Char, BooleanArray>>()
             val suits = ArrayList<Pair<Char, BooleanArray>>()
-            stream.bufferedReader().useLines { lines ->
-                for (line in lines) {
-                    if (line.isBlank() || line.startsWith("#")) continue
-                    val parts = line.trim().split(" ")
-                    require(parts.size == 3 && parts[2].length == Glyphs.GW * Glyphs.GH) { "bad template line" }
-                    val bits = BooleanArray(parts[2].length) { parts[2][it] == '1' }
-                    when (parts[0]) {
-                        "R" -> ranks.add(parts[1][0] to bits)
-                        "S" -> suits.add(parts[1][0] to bits)
+            val digits = ArrayList<Pair<Char, BooleanArray>>()
+            fun parse(resource: String, sink: (String, Char, BooleanArray) -> Unit) {
+                val st = Templates::class.java.getResourceAsStream(resource) ?: error("$resource missing from resources")
+                st.bufferedReader().useLines { lines ->
+                    for (line in lines) {
+                        if (line.isBlank() || line.startsWith("#")) continue
+                        val parts = line.trim().split(" ")
+                        require(parts.size == 3 && parts[2].length == Glyphs.GW * Glyphs.GH) { "bad template line" }
+                        sink(parts[0], parts[1][0], BooleanArray(parts[2].length) { parts[2][it] == '1' })
                     }
                 }
             }
-            return Templates(ranks, suits)
+            stream.close()
+            parse("/templates.txt") { kind, label, bits ->
+                if (kind == "R") ranks.add(label to bits)
+                if (kind == "S") suits.add(label to bits)
+                Unit
+            }
+            parse("/digits.txt") { kind, label, bits ->
+                if (kind == "D") digits.add(label to bits)
+                Unit
+            }
+            return Templates(ranks, suits, digits)
         }
     }
 }

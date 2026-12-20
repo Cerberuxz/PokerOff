@@ -90,6 +90,89 @@
     "RAISE"
    ],
    "activeOpponents": 2
+  },
+  {
+   "file": "s09_showdown_kh6c.jpg",
+   "hero": "Kh 6c",
+   "board": "4s 7d 6d 2d Js",
+   "pot": 72000,
+   "buttons": [],
+   "note": "showdown, opponents' cards face up; new table theme"
+  },
+  {
+   "file": "s10_preflop_78s.jpg",
+   "hero": "7d 8d",
+   "board": "",
+   "buttons": [
+    "FOLD",
+    "CALL",
+    "RAISE"
+   ],
+   "bets": {
+    "hero": 10000,
+    "Guest66110": 20000,
+    "Guest66128": 20000
+   },
+   "pot": 0
+  },
+  {
+   "file": "s11_raise_slider_open.jpg",
+   "hero": "Kh 6c",
+   "board": "",
+   "buttons": [
+    "FOLD",
+    "CALL",
+    "CONFIRM"
+   ],
+   "note": "raise slider open (30,000 selected); right side hidden by slider; green button reads CONFIRM"
+  },
+  {
+   "file": "s12_slider_174k.jpg",
+   "hero": "9c 7d",
+   "board": "Ks 2c 3h",
+   "pot": 80000,
+   "buttons": [
+    "FOLD",
+    "CHECK",
+    "CONFIRM"
+   ],
+   "note": "raise slider open"
+  },
+  {
+   "file": "s13_slider_29400.jpg",
+   "hero": "9c 7d",
+   "board": "Ks 2c 3h",
+   "pot": 80000,
+   "buttons": [
+    "FOLD",
+    "CHECK",
+    "CONFIRM"
+   ],
+   "note": "raise slider open"
+  },
+  {
+   "file": "s14_slider_58500.jpg",
+   "hero": "9c 7d",
+   "board": "Ks 2c 3h",
+   "pot": 80000,
+   "buttons": [
+    "FOLD",
+    "CHECK",
+    "CONFIRM"
+   ],
+   "note": "raise slider open"
+  },
+  {
+   "file": "s15_slider_97300.jpg",
+   "hero": "9c 7d",
+   "board": "Ks 2c 3h",
+   "pot": 80000,
+   "buttons": [
+    "FOLD",
+    "CHECK",
+    "CONFIRM"
+   ],
+   "note": "raise slider open"
   }
  ]
 }

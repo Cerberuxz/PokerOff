@@ -129,10 +129,14 @@ def pip_glyph(a, ox, oy, th, k=1.0):
     if not big:
         return None, None
     ftop = big[0][0]
+    fx = np.where(big[0][2].any(axis=0))[0]
+    fx0, fx1 = fx.min(), fx.max()
     m = np.zeros_like(bm)
     for top, area, mm in comps:
         if area >= 20 and top < ftop + PIP_H:
-            m |= mm
+            xs_ = np.where(mm.any(axis=0))[0]
+            if xs_.max() >= fx0 and xs_.min() <= fx1:   # must overlap the pip's own columns
+                m |= mm
     m[ftop + PIP_H:, :] = 0
     t = math.radians(th)
     c, s = math.cos(t), math.sin(t)
@@ -146,3 +150,99 @@ def pip_glyph(a, ox, oy, th, k=1.0):
         red += int(a[py, px, 0]) - int(a[py, px, 1])
     is_red = (red / max(n, 1)) > 40
     return resize(tight(m)), is_red
+
+
+# ---- number reading (pot, bets, raise slider) -------------------------------------------------
+WHITE_MIN = 200
+POT_BOX = (1138, 368, 1315, 406)
+SLIDER_BOX = (1950, 105, 2150, 180)
+# seat -> text box of the bet pill (to the right of its chip icon)
+BET_BOXES = {
+    "TR": (1660, 385, 1790, 420),
+    "L": (455, 508, 580, 545),
+    "R": (1858, 508, 1985, 545),
+    "BL": (575, 623, 705, 660),
+    "HERO": (1155, 597, 1285, 633),
+}
+
+
+def text_comps(a, box):
+    """Digit-like components (sorted by x) and separator components of a white-on-dark text box."""
+    x0, y0, x1, y1 = box
+    reg = a[y0:y1, x0:x1]
+    mc = reg.min(axis=2)
+    thr = max(110, int(0.8 * mc.max()))     # adaptive: text is dimmer under the raise slider's shadow
+    bm = (mc > thr).astype(np.uint8)
+    comps = []
+    for top, area, m in components(bm):
+        ys, xs = np.where(m > 0)
+        h = ys.max() - ys.min() + 1
+        w = xs.max() - xs.min() + 1
+        if h < 4 or area < 10:
+            continue
+        comps.append(dict(x=xs.min() + x0, y0=ys.min() + y0, y1=ys.max() + y0, h=h, w=w, area=area,
+                          glyph=resize(m[ys.min():ys.max() + 1, xs.min():xs.max() + 1])))
+    if not comps:
+        return [], []
+    max_h = max(c["h"] for c in comps)
+    digits = [c for c in comps if c["h"] >= 0.6 * max_h and c["area"] >= 40]
+    seps = [c for c in comps if c["h"] < 0.6 * max_h]
+    return sorted(digits, key=lambda c: c["x"]), sorted(seps, key=lambda c: c["x"])
+
+
+def read_number(a, box, templates, min_sim=0.8):
+    """Returns the value (float) or None when nothing/unreadable. templates: list of (label, glyph)."""
+    digits, seps = text_comps(a, box)
+    if not digits:
+        return None
+    chars = []
+    for c in digits:
+        s, l = max((similarity(c["glyph"], t), lab) for lab, t in templates)
+        if s < min_sim:
+            return None
+        chars.append(l)
+    txt = "".join(chars).replace("$", "")
+    suffix = 1.0
+    if txt and txt[-1] in "KM":
+        suffix = 1e3 if txt[-1] == "K" else 1e6
+        txt = txt[:-1]
+    if not txt or any(ch not in "0123456789" for ch in txt):
+        return None
+    base = max(c["y1"] for c in digits if c["h"] >= 0.6 * max(d["h"] for d in digits))
+    # a '.' sits on the baseline, a ',' hangs below it
+    point_at = None
+    if suffix != 1.0:
+        for sp in seps:
+            if sp["y1"] <= base + 2:
+                n_before = sum(1 for d in digits if d["x"] < sp["x"] and chars[digits.index(d)] != "$")
+                point_at = n_before
+    if point_at is not None:
+        txt = txt[:point_at] + "." + txt[point_at:]
+    return float(txt) * suffix
+
+
+MIN_BET_COMPS = 3     # a bet pill shows at least 4 digits; fewer comps means noise (avatar glints etc.)
+SEATS = {"TL": (550, 343), "TR": (1847, 343), "L": (215, 646), "R": (2160, 646), "BL": (480, 916)}
+
+
+def bet_value(a, box, templates):
+    """0 = no pill, None = pill present but unreadable, else the amount."""
+    d, _ = text_comps(a, box)
+    if len(d) < MIN_BET_COMPS:
+        return 0
+    v = read_number(a, box, templates)
+    return None if v is None else int(v)
+
+
+def seat_active(a, cx, cy, hw=70, hh=16, t=130):
+    reg = a[cy - hh:cy + hh, cx - hw:cx + hw]
+    r, g, b = reg[..., 0], reg[..., 1], reg[..., 2]
+    n = int(((r > t) & (g > t) & (b < 0.45 * r) & (abs(r - g) < 45)).sum())
+    return n >= 60
+
+
+def slider_open(a):
+    reg = a[1000:1050, 1930:2250]
+    w = reg.min(axis=2) > 200
+    c = np.where(w.any(axis=0))[0]
+    return len(c) > 0 and (c.max() - c.min()) > 135

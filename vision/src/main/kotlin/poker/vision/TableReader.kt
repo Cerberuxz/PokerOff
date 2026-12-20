@@ -4,6 +4,8 @@ import poker.engine.Cards
 
 enum class ButtonLabel { CALL, CHECK }
 
+enum class Seat { TL, TR, L, R, BL, HERO }
+
 /**
  * What was read from one frame. A null card means "could not read it reliably";
  * the app should ask the user rather than guess.
@@ -13,7 +15,16 @@ data class TableState(
     val board: List<Int?>,
     /** True only when FOLD / CALL-or-CHECK / RAISE are all active (it is your turn). */
     val heroTurn: Boolean,
-    val button: ButtonLabel?
+    val button: ButtonLabel?,
+    /** Chips in the middle from earlier betting rounds (the label at the top of the table). Null = unreadable. */
+    val pot: Long? = null,
+    /** Bet in front of each seat this round: 0 = none, null = unreadable or hidden. */
+    val bets: Map<Seat, Long?> = emptyMap(),
+    /** Opponent seats that are still in the hand (stack label lit). Hero is never listed. */
+    val activeSeats: Set<Seat> = emptySet(),
+    /** True when the raise slider is open: it hides the right-hand seat, so that seat is unknown. */
+    val sliderOpen: Boolean = false,
+    val hiddenSeats: Set<Seat> = emptySet()
 )
 
 class TableReader(private val templates: Templates = Templates.load()) {
@@ -21,6 +32,25 @@ class TableReader(private val templates: Templates = Templates.load()) {
     companion object {
         const val RANK_MIN_SIM = 0.85
         const val SUIT_MIN_SIM = 0.65
+        const val MIN_BET_COMPS = 3
+
+        // text boxes in the 2400x1080 reference frame: x0, y0, x1, y1
+        private val POT_BOX = intArrayOf(1138, 368, 1315, 406)
+        private val BET_BOXES = linkedMapOf(
+            Seat.TR to intArrayOf(1660, 385, 1790, 420),
+            Seat.L to intArrayOf(455, 508, 580, 545),
+            Seat.R to intArrayOf(1858, 508, 1985, 545),
+            Seat.BL to intArrayOf(575, 623, 705, 660),
+            Seat.HERO to intArrayOf(1155, 597, 1285, 633)
+        )
+        // centre of each opponent's yellow stack label
+        private val SEAT_LABELS = linkedMapOf(
+            Seat.TL to intArrayOf(550, 343),
+            Seat.TR to intArrayOf(1847, 343),
+            Seat.L to intArrayOf(215, 646),
+            Seat.R to intArrayOf(2160, 646),
+            Seat.BL to intArrayOf(480, 916)
+        )
 
         // origin x, y, tilt degrees, card scale (reference 2400x1080 frame)
         private val HERO_L = doubleArrayOf(1246.0, 800.0, -16.0, 1.5)
@@ -36,7 +66,60 @@ class TableReader(private val templates: Templates = Templates.load()) {
             readCard(f, ox, 440.0, 0.0, 1.0)
         }
         val turn = heroTurn(f)
-        return TableState(hero, board, turn, if (turn) buttonLabel(f) else null)
+        val slider = turn && sliderOpen(f)
+        val hidden = if (slider) setOf(Seat.R) else emptySet()
+        val bets = LinkedHashMap<Seat, Long?>()
+        for ((seat, box) in BET_BOXES) {
+            bets[seat] = if (seat in hidden) null else readBet(f, box)
+        }
+        val active = SEAT_LABELS.filter { (seat, _) -> seat !in hidden }
+            .filter { (_, c) -> seatActive(f, c[0], c[1]) }.keys
+        return TableState(
+            hero, board, turn, if (turn) buttonLabel(f) else null,
+            pot = NumberReader.read(f, POT_BOX, templates.digits)?.toLong(),
+            bets = bets, activeSeats = active.toSet(), sliderOpen = slider, hiddenSeats = hidden
+        )
+    }
+
+    /** 0 = no pill in the box, null = pill present but unreadable. */
+    private fun readBet(f: Frame, box: IntArray): Long? {
+        if (NumberReader.digitCount(f, box) < MIN_BET_COMPS) return 0L
+        return NumberReader.read(f, box, templates.digits)?.toLong()
+    }
+
+    /** An opponent's yellow stack label is lit while they are in the hand (dim or absent after folding). */
+    private fun seatActive(f: Frame, cx: Int, cy: Int): Boolean {
+        val sc = f.scale
+        val x0 = ((cx - 70) * sc).toInt().coerceAtLeast(0)
+        val x1 = ((cx + 70) * sc).toInt().coerceAtMost(f.width)
+        val y0 = ((cy - 16) * sc).toInt().coerceAtLeast(0)
+        val y1 = ((cy + 16) * sc).toInt().coerceAtMost(f.height)
+        var n = 0
+        for (y in y0 until y1) for (x in x0 until x1) {
+            val r = f.red(x, y)
+            val g = f.green(x, y)
+            val b = f.blue(x, y)
+            if (r > 130 && g > 130 && b < 0.45 * r && kotlin.math.abs(r - g) < 45) n++
+        }
+        return n >= 60
+    }
+
+    /** The green button reads CONFIRM (wide) instead of RAISE while the raise slider is open. */
+    fun sliderOpen(f: Frame): Boolean {
+        val sc = f.scale
+        val y0 = (1000 * sc).toInt()
+        val y1 = (1050 * sc).toInt().coerceAtMost(f.height)
+        val x0 = (1930 * sc).toInt()
+        val x1 = (2250 * sc).toInt().coerceAtMost(f.width)
+        var minX = Int.MAX_VALUE
+        var maxX = -1
+        for (y in y0 until y1) for (x in x0 until x1) {
+            if (f.minChannel(x, y) > 200) {
+                if (x < minX) minX = x
+                if (x > maxX) maxX = x
+            }
+        }
+        return maxX >= 0 && (maxX - minX) / sc > 135.0
     }
 
     fun readCard(f: Frame, ox: Double, oy: Double, th: Double, k: Double): Int? {
