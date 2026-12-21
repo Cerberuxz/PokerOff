@@ -20,7 +20,7 @@ def extract(a, ox, oy, theta_deg, u0, u1, v0, v1, k=1.0):
         for u in range(u0, u1):
             x = int(round(ox + k * (u * c - v * s)))
             y = int(round(oy + k * (u * s + v * c)))
-            if 0 <= x < w and 0 <= y < h and a[y, x].min() < INK_MAX:
+            if 0 <= x < w and 0 <= y < h and a[y, x].min() < INK_MAX and a[y, x, 2] < INK_MAX:   # not cyan glow
                 out[v - v0, u - u0] = 1
     return out
 
@@ -158,6 +158,7 @@ POT_BOX = (1138, 368, 1315, 406)
 SLIDER_BOX = (1950, 105, 2150, 180)
 # seat -> text box of the bet pill (to the right of its chip icon)
 BET_BOXES = {
+    "TL": (645, 385, 780, 420),
     "TR": (1660, 385, 1790, 420),
     "L": (455, 508, 580, 545),
     "R": (1858, 508, 1985, 545),

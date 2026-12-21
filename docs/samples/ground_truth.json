@@ -197,6 +197,41 @@
     "CONFIRM"
    ],
    "note": "raise slider open, preflop"
+  },
+  {
+   "file": "s18_pair44_preflop.jpg",
+   "hero": "4h 4d",
+   "board": ""
+  },
+  {
+   "file": "s19_trips44_flop.jpg",
+   "hero": "4h 4d",
+   "board": "3c 4c 7s"
+  },
+  {
+   "file": "s20_pair10_preflop.jpg",
+   "hero": "Tc Td",
+   "board": ""
+  },
+  {
+   "file": "s21_river_68.jpg",
+   "hero": "6d 8h",
+   "board": "4h 2d Qd 4c Tc"
+  },
+  {
+   "file": "s22_preflop_A9.jpg",
+   "hero": "9h Ah",
+   "board": ""
+  },
+  {
+   "file": "s23_flop_raise60k.jpg",
+   "hero": "Kc Tc",
+   "board": "Kd 8d Qd"
+  },
+  {
+   "file": "s24_turn_pot160k.jpg",
+   "hero": "Kc Tc",
+   "board": "Kd 8d Qd 7c"
   }
  ]
 }

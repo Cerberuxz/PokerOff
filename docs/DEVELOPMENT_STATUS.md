@@ -11,9 +11,9 @@ White-on-dark text boxes at fixed positions -> split into glyphs -> 16x24 bitmap
 Total pot for the engine = pot label + all bets in front of players; toCall = highest bet - your bet.
 
 ## Known gaps / caveats
-- Digit `6` has never been seen (the `M` suffix is now known from a 1.4M slider value): its template is DERIVED from a 9 rotated 180 degrees. Send a screenshot with a 6 in a pot/bet/slider
+- Digits and the K / M suffixes have all been seen at least once; 5 and 6 only a few times.: its template is DERIVED from a 9 rotated 180 degrees. Send a screenshot with a 6 in a pot/bet/slider
   value and add it to `tools/build_digits.py` TEXTS.
-- Bet pill positions known for 5 of 6 seats (TR, L, R, BL, hero). The top-left seat's pill has never been seen.
+- Bet pill positions are mapped for all 6 seats (TL, TR, L, R, BL, hero); TL, R and BL are each based on 1-3 samples.
 - Readings are validated on the same screenshots the templates were built from (cross-font test: 41/41 small-text digits matched
   from the large slider font). Expect a few misses on unseen amounts until more samples are added.
 - The open raise slider hides the right-hand seat (its bet and whether it is still in): those come back as unknown and
@@ -26,6 +26,14 @@ Total pot for the engine = pot label + all bets in front of players; toCall = hi
   `TableReader` -> `AdvicePresenter` -> overlay). Overlay is non-touchable and sits bottom-left, outside the areas the reader uses.
 - Plain Android APIs only (no AndroidX), AGP 8.5.2, compileSdk 34, minSdk 26.
 - Untested on a real device: capture size/rotation handling, overlay position, performance of the pixel copy (~2.6M pixels/frame).
+
+## First phone test (user feedback) and fixes
+- "Can't read your cards" on pairs in hand (4-4, 10-10): the game draws a cyan glow around the cards; the glow was counted as ink.
+  Ink now requires blue < 150 as well (black and red glyphs pass, cyan does not).
+- "Can't read a bet / the pot" when the amount contained a 6: the 6 template was a guess. Real 6s are now in the templates.
+- Wrong pot odds: the top-left seat's bet pill was not mapped (now it is).
+- "equity 0%" on the 6-8 river hand was correct (the pair of 4s is on the board, so almost any opponent card beats the kicker).
+- Reader now matches all 24 samples (cards 99/99, digits 95/95, pot/bets/active seats 24/24 in the Python reference).
 
 ## CI notes
 - The first CI run failed in `android-actions/setup-android` (it tried to install a package named `tools`). The workflow now just accepts

@@ -37,6 +37,7 @@ class TableReader(private val templates: Templates = Templates.load()) {
         // text boxes in the 2400x1080 reference frame: x0, y0, x1, y1
         private val POT_BOX = intArrayOf(1138, 368, 1315, 406)
         private val BET_BOXES = linkedMapOf(
+            Seat.TL to intArrayOf(645, 385, 780, 420),
             Seat.TR to intArrayOf(1660, 385, 1790, 420),
             Seat.L to intArrayOf(455, 508, 580, 545),
             Seat.R to intArrayOf(1858, 508, 1985, 545),

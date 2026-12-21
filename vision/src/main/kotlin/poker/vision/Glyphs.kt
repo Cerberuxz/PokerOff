@@ -50,7 +50,8 @@ internal object Glyphs {
             for (u in u0 until u1) {
                 val x = ((ox + k * (u * c - v * s)) * sc).roundToInt()
                 val y = ((oy + k * (u * s + v * c)) * sc).roundToInt()
-                if (x >= 0 && x < f.width && y >= 0 && y < f.height && f.minChannel(x, y) < INK_MAX) {
+                // blue < INK_MAX keeps black and red ink but ignores the game's cyan glow around pairs
+                if (x >= 0 && x < f.width && y >= 0 && y < f.height && f.minChannel(x, y) < INK_MAX && f.blue(x, y) < INK_MAX) {
                     d[(v - v0) * w + (u - u0)] = true
                 }
             }

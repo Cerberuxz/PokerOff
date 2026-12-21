@@ -39,6 +39,14 @@ class NumbersTest {
         mapOf(Seat.TR to 20000L, Seat.L to 20000L, Seat.HERO to 10000L), setOf(Seat.L, Seat.TR))
     @Test fun s11() = check("s11_raise_slider_open.jpg", 0, mapOf(Seat.TR to 10000L), setOf(Seat.L, Seat.TL, Seat.TR), slider = true)
     @Test fun s16() = check("s16_slider_438k.jpg", 0, mapOf(Seat.TR to 10000L), setOf(Seat.L, Seat.TL, Seat.TR), slider = true)
+    @Test fun s18() = check("s18_pair44_preflop.jpg", 0, mapOf(Seat.TL to 10000L, Seat.R to 20000L), setOf(Seat.BL, Seat.L, Seat.R, Seat.TL))
+    @Test fun s19() = check("s19_trips44_flop.jpg", 60000, emptyMap(), setOf(Seat.R, Seat.TL))
+    @Test fun s20() = check("s20_pair10_preflop.jpg", 0,
+        mapOf(Seat.L to 20000L, Seat.R to 10000L, Seat.BL to 20000L, Seat.HERO to 20000L), setOf(Seat.BL, Seat.L))
+    @Test fun s21() = check("s21_river_68.jpg", 80000, emptyMap(), setOf(Seat.BL, Seat.L, Seat.R))
+    @Test fun s22() = check("s22_preflop_A9.jpg", 0, mapOf(Seat.TL to 10000L, Seat.R to 20000L), setOf(Seat.BL, Seat.L, Seat.R, Seat.TL))
+    @Test fun s23() = check("s23_flop_raise60k.jpg", 40000, mapOf(Seat.R to 60000L, Seat.HERO to 20000L), setOf(Seat.R))
+    @Test fun s24() = check("s24_turn_pot160k.jpg", 160000, emptyMap(), setOf(Seat.R))
     @Test fun s12() = check("s12_slider_174k.jpg", 80000, emptyMap(), setOf(Seat.BL, Seat.TL, Seat.TR), slider = true)
 
     @Test fun sliderFrameIsNotUsedForAdvice() = assertNull(Advisor.toGameState(read("s12_slider_174k.jpg")))
