@@ -35,7 +35,9 @@ class EquitySimulator(private val seed: Long? = null) {
         opponents: Int,
         iterations: Int = 20_000,
         timeBudgetMs: Long = Long.MAX_VALUE,
-        stopWhen: ((Double, Double) -> Boolean)? = null
+        stopWhen: ((Double, Double) -> Boolean)? = null,
+        /** The bettor holds the strongest of this many random hands (1 = any two cards). */
+        tight: Int = 1
     ): Result {
         require(hero.size == 2) { "Hero needs exactly 2 cards" }
         require(board.size in 0..5 && board.size != 1 && board.size != 2) { "Board must have 0, 3, 4 or 5 cards" }
@@ -46,6 +48,7 @@ class EquitySimulator(private val seed: Long? = null) {
         val deck = (0 until 52).filter { it !in known }.toIntArray()
         val boardNeeded = 5 - board.size
         val need = boardNeeded + 2 * opponents
+        val draw = need + 2 * (tight - 1)
         val rnd = if (seed != null) Random(seed) else Random.Default
 
         val heroSeven = IntArray(7)
@@ -74,9 +77,18 @@ class EquitySimulator(private val seed: Long? = null) {
             }
 
             // partial Fisher-Yates: first `need` entries are a random draw
-            for (k in 0 until need) {
+            for (k in 0 until draw) {
                 val j = k + rnd.nextInt(deck.size - k)
                 val tmp = deck[k]; deck[k] = deck[j]; deck[j] = tmp
+            }
+            // Move the strongest candidate (judged only on cards visible now) to the first opponent.
+            for (c in 1 until tight) {
+                val at = need + 2 * (c - 1)
+                if (strength(deck[at], deck[at + 1], board) > strength(deck[boardNeeded], deck[boardNeeded + 1], board)) {
+                    for (i in 0..1) {
+                        val t = deck[at + i]; deck[at + i] = deck[boardNeeded + i]; deck[boardNeeded + i] = t
+                    }
+                }
             }
             for (k in 0 until boardNeeded) heroSeven[2 + board.size + k] = deck[k]
             val heroScore = HandEvaluator.evaluate(heroSeven)
@@ -105,6 +117,15 @@ class EquitySimulator(private val seed: Long? = null) {
         val mean = equitySum / done
         val variance = maxOf(0.0, squareSum / done - mean * mean)
         return Result(mean, wins.toDouble() / done, tieIters.toDouble() / done, done, sqrt(variance / done))
+    }
+
+    private fun strength(a: Int, b: Int, board: IntArray): Int {
+        if (board.isNotEmpty()) return HandEvaluator.evaluate(intArrayOf(a, b) + board)
+        // Preflop: pairs first, then high cards, with a bonus for suited and connected cards.
+        val hi = maxOf(a / 4, b / 4)
+        val lo = minOf(a / 4, b / 4)
+        if (hi == lo) return 30 + 3 * hi
+        return 2 * hi + lo + (if (a % 4 == b % 4) 4 else 0) + (if (hi - lo <= 2) 2 else 0)
     }
 
     /** Exact equity against ONE random opponent hand, by enumerating every opponent hand and board completion. */

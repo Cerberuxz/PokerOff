@@ -134,32 +134,24 @@ class CaptureService : Service() {
             // RGBA bytes read as little-endian ints: p = R | G<<8 | B<<16 | A<<24
             val ints = plane.buffer.order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
             val rowInts = plane.rowStride / 4
-            val sc = w / Frame.REF_WIDTH
-            val y = (TableReader.PROBE_Y * sc).toInt().coerceIn(0, h - 1)
-            fun argb(x: Int): Int {
-                val p = ints.get(y * rowInts + (x * sc).toInt().coerceIn(0, w - 1))
-                return (0xFF shl 24) or ((p and 0xFF) shl 16) or (p and 0xFF00) or ((p shr 16) and 0xFF)
-            }
-            // Cheap probe first: while it is not your turn there is nothing to read.
-            if (TableReader.buttonsLit(argb(TableReader.PROBE_X[0]), argb(TableReader.PROBE_X[1]), argb(TableReader.PROBE_X[2]))) {
-                val px = IntArray(w * h)
-                val row = IntArray(w)
-                for (yy in 0 until h) {
-                    ints.position(yy * rowInts)
-                    ints.get(row, 0, w)
-                    val base = yy * w
-                    for (x in 0 until w) {
-                        val p = row[x]
-                        px[base + x] = (0xFF shl 24) or ((p and 0xFF) shl 16) or (p and 0xFF00) or ((p shr 16) and 0xFF)
-                    }
+            // Read every frame, so premove advice works while others act.
+            val px = IntArray(w * h)
+            val row = IntArray(w)
+            for (yy in 0 until h) {
+                ints.position(yy * rowInts)
+                ints.get(row, 0, w)
+                val base = yy * w
+                for (x in 0 until w) {
+                    val p = row[x]
+                    px[base + x] = (0xFF shl 24) or ((p and 0xFF) shl 16) or (p and 0xFF00) or ((p shr 16) and 0xFF)
                 }
-                frame = Frame(w, h, px)
             }
+            frame = Frame(w, h, px)
         } finally {
             image.close()
         }
         val model = try {
-            if (frame == null) presenter.waiting() else presenter.present(tableReader.read(frame))
+            frame?.let { presenter.present(tableReader.read(it)) }
         } catch (e: Exception) {
             OverlayModel("Error: " + (e.message ?: e.javaClass.simpleName), "", Tone.ERROR)
         }

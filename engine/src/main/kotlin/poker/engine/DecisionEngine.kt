@@ -13,7 +13,9 @@ data class GameState(
     /** Total chips in the middle, including bets already made this round. */
     val pot: Long,
     /** Extra chips you must put in to call. 0 means you can check. */
-    val toCall: Long
+    val toCall: Long,
+    /** How strong a bet implies the bettor is: 1 = no bet, 2 = normal bet, 3 = big bet. */
+    val aggression: Int = 1
 )
 
 data class Advice(
@@ -68,12 +70,13 @@ class DecisionEngine(private val config: DecisionConfig = DecisionConfig()) {
         val lines = if (state.toCall > 0) listOf(raiseThreshold, callThreshold) else listOf(raiseThreshold)
 
         val simulator = EquitySimulator(config.seed)
-        val sim = if (state.opponents == 1 && state.board.size >= 4) {
+        val sim = if (state.opponents == 1 && state.board.size >= 4 && state.aggression == 1) {
             simulator.exactHeadsUp(state.hero, state.board)
         } else {
             simulator.run(
-                state.hero, state.board, state.opponents, config.iterations, config.timeBudgetMs
-            ) { equity, se -> lines.all { abs(equity - it) > config.stopZ * se } }
+                state.hero, state.board, state.opponents, config.iterations, config.timeBudgetMs,
+                { equity, se -> lines.all { abs(equity - it) > config.stopZ * se } }, state.aggression
+            )
         }
         val equity = sim.equity
 

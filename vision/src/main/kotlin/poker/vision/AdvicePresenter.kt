@@ -28,7 +28,7 @@ class AdvicePresenter(
 
     /** Returns null to mean "leave the overlay as it is" (the raise slider is open). */
     fun present(s: TableState): OverlayModel? {
-        if (!s.heroTurn) return waiting()
+        if (!s.heroTurn) return premove(s)
         if (s.sliderOpen) return null
 
         val missing = ArrayList<String>()
@@ -42,7 +42,7 @@ class AdvicePresenter(
         val gs = Advisor.toGameState(s)
             ?: return OverlayModel("Can't find opponents", "Check the screen yourself", Tone.ERROR)
 
-        val key = listOf(gs.hero.toList(), gs.board.toList(), gs.opponents, gs.pot, gs.toCall).joinToString("|")
+        val key = listOf(gs.hero.toList(), gs.board.toList(), gs.opponents, gs.pot, gs.toCall, gs.aggression).joinToString("|")
         if (key == lastKey) lastModel?.let { return it }
 
         val a = engine.advise(gs)
@@ -62,6 +62,30 @@ class AdvicePresenter(
         val ev = (if (a.ev >= 0) "+" else "") + money(a.ev)
         val close = if (a.close) " · close call" else ""
         val model = OverlayModel("$head", "${a.handName} · equity $eq$need · EV $ev · ${gs.opponents} opp$close", tone)
+        lastKey = key
+        lastModel = model
+        return model
+    }
+
+    /** Which pre-select box to tick while other players act. Never suggests CALL ANY. */
+    private fun premove(s: TableState): OverlayModel {
+        val gs = Advisor.toGameState(s, premove = true) ?: return waiting()
+        val key = "pre|" + listOf(gs.hero.toList(), gs.board.toList(), gs.opponents, gs.pot, gs.toCall, gs.aggression).joinToString("|")
+        if (key == lastKey) lastModel?.let { return it }
+
+        val a = engine.advise(gs)
+        val head = when (a.action) {
+            Action.FOLD -> "PREMOVE: FOLD"
+            Action.CALL -> "PREMOVE: CALL " + money(gs.toCall)
+            Action.CHECK -> "PREMOVE: CHECK"
+            Action.RAISE -> "WAIT, then RAISE"
+        }
+        val tone = when (a.action) {
+            Action.RAISE -> Tone.RAISE
+            Action.FOLD -> Tone.FOLD
+            else -> Tone.CHECK_CALL
+        }
+        val model = OverlayModel(head, "equity " + pct(a.equity) + " · if nobody raises", tone)
         lastKey = key
         lastModel = model
         return model

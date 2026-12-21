@@ -18,8 +18,10 @@ class AdvicePresenterTest {
         return reader.read(Frame(img.width, img.height, px))
     }
 
-    @Test fun notYourTurnWaits() {
-        assertEquals(Tone.WAIT, AdvicePresenter().present(read("s07_turn_not_my_turn.jpg"))!!.tone)
+    @Test fun notYourTurnShowsPremoveOrWaits() {
+        val m = assertNotNull(AdvicePresenter().present(read("s07_turn_not_my_turn.jpg")))
+        val ok = m.tone == Tone.WAIT || m.headline.startsWith("PREMOVE") || m.headline.startsWith("WAIT")
+        assertEquals(true, ok, "got ${m.headline}")
     }
 
     @Test fun sliderOpenLeavesOverlayAlone() {
