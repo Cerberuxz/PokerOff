@@ -42,7 +42,7 @@ class AdvicePresenterTest {
     /** Regression: every one of these showed "Can't read ..." on the phone before the glow / 6 / top-left fixes. */
     @Test fun phoneRegressionScreenshotsAllGetAdvice() {
         for (f in listOf("s18_pair44_preflop.jpg", "s19_trips44_flop.jpg", "s20_pair10_preflop.jpg", "s21_river_68.jpg",
-            "s22_preflop_A9.jpg", "s23_flop_raise60k.jpg", "s24_turn_pot160k.jpg")) {
+            "s22_preflop_A9.jpg", "s23_flop_raise60k.jpg", "s24_turn_pot160k.jpg", "s25_named_players_90k.jpg")) {
             val m = assertNotNull(AdvicePresenter().present(read(f)), f)
             assertEquals(true, m.tone != Tone.ERROR && m.tone != Tone.WAIT, "$f gave ${m.headline}")
         }

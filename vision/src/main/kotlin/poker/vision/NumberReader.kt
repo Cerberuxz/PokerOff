@@ -5,6 +5,8 @@ package poker.vision
  * Mirrors tools/vis_ref.py (text_comps / read_number); change both together.
  */
 internal object NumberReader {
+    const val MIN_MARGIN = 0.05
+
     class Comp(val x: Int, val y1: Int, val h: Int, val area: Int, val glyph: BooleanArray)
     class Parts(val digits: List<Comp>, val seps: List<Comp>)
 
@@ -54,19 +56,22 @@ internal object NumberReader {
     }
 
     /** Value, or null when there is no text or a glyph does not match any template. */
-    fun read(f: Frame, box: IntArray, templates: List<Pair<Char, BooleanArray>>, minSim: Double = 0.8): Double? {
+    fun read(f: Frame, box: IntArray, templates: List<Pair<Char, BooleanArray>>, minSim: Double = 0.72): Double? {
         val p = parts(f, box)
         if (p.digits.isEmpty()) return null
         val chars = StringBuilder()
         for (c in p.digits) {
-            var best = -1.0
-            var label = '?'
+            val per = HashMap<Char, Double>()
             for ((l, t) in templates) {
-                val s = Glyphs.similarity(c.glyph, t)
-                if (s > best) { best = s; label = l }
+                val sim = Glyphs.similarity(c.glyph, t)
+                if (sim > (per[l] ?: -1.0)) per[l] = sim
             }
-            if (best < minSim) return null
-            chars.append(label)
+            val ranked = per.entries.sortedByDescending { it.value }
+            val best = ranked[0]
+            val runnerUp = if (ranked.size > 1) ranked[1].value else 0.0
+            // accept a clear winner even when the font size differs, but never a near-tie
+            if (best.value < minSim || best.value - runnerUp < MIN_MARGIN) return null
+            chars.append(best.key)
         }
         var txt = chars.toString().replace("$", "")
         var suffix = 1.0

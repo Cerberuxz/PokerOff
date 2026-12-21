@@ -232,6 +232,13 @@
    "file": "s24_turn_pot160k.jpg",
    "hero": "Kc Tc",
    "board": "Kd 8d Qd 7c"
+  },
+  {
+   "file": "s25_named_players_90k.jpg",
+   "hero": "Qd Qc",
+   "board": "3d 2h 7h Td",
+   "pot": 180000,
+   "note": "table with real player names"
   }
  ]
 }

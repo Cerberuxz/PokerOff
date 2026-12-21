@@ -33,7 +33,9 @@ Total pot for the engine = pot label + all bets in front of players; toCall = hi
 - "Can't read a bet / the pot" when the amount contained a 6: the 6 template was a guess. Real 6s are now in the templates.
 - Wrong pot odds: the top-left seat's bet pill was not mapped (now it is).
 - "equity 0%" on the 6-8 river hand was correct (the pair of 4s is on the board, so almost any opponent card beats the kicker).
-- Reader now matches all 24 samples (cards 99/99, digits 95/95, pot/bets/active seats 24/24 in the Python reference).
+- Second phone report ("Can't read a bet" on 90,000): the small-font 9 had never been seen. Digit matching now also
+  tolerates font-size differences (min similarity 0.72) but rejects near-ties (margin 0.05); a real small 9 was added.
+- Reader now matches all 25 samples (cards 99/99, digits 95/95, pot/bets/active seats 24/24 in the Python reference).
 
 ## CI notes
 - The first CI run failed in `android-actions/setup-android` (it tried to install a package named `tools`). The workflow now just accepts

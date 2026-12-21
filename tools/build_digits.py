@@ -21,6 +21,8 @@ TEXTS = [
     ("s24_turn_pot160k.jpg", POT_BOX, "$160K"),
     ("s23_flop_raise60k.jpg", BET_BOXES["R"], "60,000"),
     ("s18_pair44_preflop.jpg", BET_BOXES["TL"], "10,000"),
+    ("s25_named_players_90k.jpg", BET_BOXES["TR"], "90,000"),
+    ("s25_named_players_90k.jpg", POT_BOX, "$180K"),
     ("s10_preflop_78s.jpg", BET_BOXES["HERO"], "10,000"),
     ("s10_preflop_78s.jpg", BET_BOXES["L"], "20,000"),
     ("s10_preflop_78s.jpg", BET_BOXES["TR"], "20,000"),

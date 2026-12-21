@@ -191,15 +191,26 @@ def text_comps(a, box):
     return sorted(digits, key=lambda c: c["x"]), sorted(seps, key=lambda c: c["x"])
 
 
-def read_number(a, box, templates, min_sim=0.8):
+MIN_MARGIN = 0.05
+
+
+def read_number(a, box, templates, min_sim=0.72):
     """Returns the value (float) or None when nothing/unreadable. templates: list of (label, glyph)."""
     digits, seps = text_comps(a, box)
     if not digits:
         return None
     chars = []
     for c in digits:
-        s, l = max((similarity(c["glyph"], t), lab) for lab, t in templates)
-        if s < min_sim:
+        per = {}
+        for lab, t in templates:
+            sim = similarity(c["glyph"], t)
+            if sim > per.get(lab, -1.0):
+                per[lab] = sim
+        ranked = sorted(per.items(), key=lambda kv: kv[1], reverse=True)
+        l, s = ranked[0]
+        runner = ranked[1][1] if len(ranked) > 1 else 0.0
+        # accept a clear winner even when the font size differs (min_sim), but never a near-tie
+        if s < min_sim or s - runner < MIN_MARGIN:
             return None
         chars.append(l)
     txt = "".join(chars).replace("$", "")
