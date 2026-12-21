@@ -20,8 +20,12 @@ class AdvicePresenterTest {
 
     @Test fun notYourTurnShowsPremoveOrWaits() {
         val m = assertNotNull(AdvicePresenter().present(read("s07_turn_not_my_turn.jpg")))
-        val ok = m.tone == Tone.WAIT || m.headline.startsWith("PREMOVE") || m.headline.startsWith("WAIT")
+        val ok = m.tone == Tone.WAIT || m.headline.startsWith("TICK") || m.headline.startsWith("DON'T")
         assertEquals(true, ok, "got ${m.headline}")
+    }
+
+    @Test fun foldedHeroGetsNoPremove() {
+        assertEquals("Folded", AdvicePresenter().present(read("s27_folded.jpg"))!!.headline)
     }
 
     @Test fun sliderOpenLeavesOverlayAlone() {

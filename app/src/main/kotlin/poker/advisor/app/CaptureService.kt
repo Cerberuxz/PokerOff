@@ -26,6 +26,8 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.content.res.ColorStateList
 import android.widget.TextView
 import java.nio.ByteOrder
 import poker.vision.AdvicePresenter
@@ -60,6 +62,8 @@ class CaptureService : Service() {
     private var overlay: LinearLayout? = null
     private var headline: TextView? = null
     private var detail: TextView? = null
+    private var bar: ProgressBar? = null
+    private var card: GradientDrawable? = null
 
     @Volatile private var running = false
 
@@ -167,26 +171,39 @@ class CaptureService : Service() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             val bg = GradientDrawable().apply {
-                setColor(Color.argb(215, 15, 15, 25))
-                cornerRadius = 10 * d
+                setColor(Color.argb(235, 18, 20, 32))
+                cornerRadius = 12 * d
             }
+            card = bg
             background = bg
-            setPadding((10 * d).toInt(), (4 * d).toInt(), (10 * d).toInt(), (4 * d).toInt())
+            setPadding((12 * d).toInt(), (2 * d).toInt(), (12 * d).toInt(), (2 * d).toInt())
         }
         val head = TextView(this).apply {
             text = "Waiting for your turn"
             setTextColor(Color.WHITE)
-            textSize = 17f
+            textSize = 15f
+            includeFontPadding = false
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
         val sub = TextView(this).apply {
             setTextColor(Color.argb(220, 220, 220, 230))
-            textSize = 11f
+            textSize = 10f
+            includeFontPadding = false
+            maxLines = 1
             visibility = View.GONE
             maxWidth = (maxOf(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels) * 0.42).toInt()
         }
+        val meter = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            visibility = View.GONE
+        }
         box.addView(head)
+        box.addView(meter, LinearLayout.LayoutParams((180 * d).toInt(), (3 * d).toInt()).apply {
+            topMargin = (2 * d).toInt()
+            bottomMargin = (2 * d).toInt()
+        })
         box.addView(sub)
+        bar = meter
         overlay = box
         headline = head
         detail = sub
@@ -202,22 +219,25 @@ class CaptureService : Service() {
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.START
             x = (6 * d).toInt()
-            y = (4 * d).toInt()
+            y = (2 * d).toInt()
         }
         wm.addView(box, lp)
     }
 
     private fun render(m: OverlayModel) {
         headline?.text = m.headline
-        headline?.setTextColor(
-            when (m.tone) {
-                Tone.RAISE -> Color.rgb(90, 220, 110)
-                Tone.CHECK_CALL -> Color.rgb(110, 170, 255)
-                Tone.FOLD -> Color.rgb(255, 100, 100)
-                Tone.ERROR -> Color.rgb(255, 190, 80)
-                Tone.WAIT -> Color.WHITE
-            }
-        )
+        val accent = when (m.tone) {
+            Tone.RAISE -> Color.rgb(70, 225, 125)
+            Tone.CHECK_CALL -> Color.rgb(90, 170, 255)
+            Tone.FOLD -> Color.rgb(255, 90, 105)
+            Tone.ERROR -> Color.rgb(255, 190, 80)
+            Tone.WAIT -> Color.rgb(150, 155, 175)
+        }
+        headline?.setTextColor(accent)
+        card?.setStroke((1.5f * resources.displayMetrics.density).toInt(), accent)
+        bar?.visibility = if (m.equity == null) View.GONE else View.VISIBLE
+        bar?.progress = ((m.equity ?: 0.0) * 100).toInt()
+        bar?.progressTintList = ColorStateList.valueOf(accent)
         detail?.text = m.detail
         detail?.visibility = if (m.detail.isEmpty()) View.GONE else View.VISIBLE
     }

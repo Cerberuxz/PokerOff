@@ -8,7 +8,13 @@ import poker.engine.DecisionEngine
 enum class Tone { WAIT, FOLD, CHECK_CALL, RAISE, ERROR }
 
 /** What the overlay should show. */
-data class OverlayModel(val headline: String, val detail: String, val tone: Tone)
+data class OverlayModel(
+    val headline: String,
+    val detail: String,
+    val tone: Tone,
+    /** Win chance 0..1 for the bar; null hides it. */
+    val equity: Double? = null
+)
 
 /**
  * Pure logic between the table reader and the overlay (no Android code, unit-tested on the JVM).
@@ -28,6 +34,10 @@ class AdvicePresenter(
 
     /** Returns null to mean "leave the overlay as it is" (the raise slider is open). */
     fun present(s: TableState): OverlayModel? {
+        if (!s.heroTurn && !s.heroIn) {
+            lastKey = null
+            return OverlayModel("Folded", "Waiting for the next hand", Tone.WAIT)
+        }
         if (!s.heroTurn) return premove(s)
         if (s.sliderOpen) return null
 
@@ -61,7 +71,7 @@ class AdvicePresenter(
         val need = if (gs.toCall > 0) " · need " + pct(a.potOdds) else ""
         val ev = (if (a.ev >= 0) "+" else "") + money(a.ev)
         val close = if (a.close) " · close call" else ""
-        val model = OverlayModel("$head", "${a.handName} · equity $eq$need · EV $ev · ${gs.opponents} opp$close", tone)
+        val model = OverlayModel(head, "${a.handName} · win $eq$need · EV $ev · ${gs.opponents} opp$close", tone, a.equity)
         lastKey = key
         lastModel = model
         return model
@@ -75,17 +85,17 @@ class AdvicePresenter(
 
         val a = engine.advise(gs)
         val head = when (a.action) {
-            Action.FOLD -> "PREMOVE: FOLD"
-            Action.CALL -> "PREMOVE: CALL " + money(gs.toCall)
-            Action.CHECK -> "PREMOVE: CHECK"
-            Action.RAISE -> "WAIT, then RAISE"
+            Action.FOLD -> "TICK FOLD"
+            Action.CALL -> "TICK CALL " + money(gs.toCall)
+            Action.CHECK -> "TICK CHECK"
+            Action.RAISE -> "DON'T TICK · RAISE on your turn"
         }
         val tone = when (a.action) {
             Action.RAISE -> Tone.RAISE
             Action.FOLD -> Tone.FOLD
             else -> Tone.CHECK_CALL
         }
-        val model = OverlayModel(head, "equity " + pct(a.equity) + " · if nobody raises", tone)
+        val model = OverlayModel(head, "${a.handName} · win " + pct(a.equity) + " · if nobody raises", tone, a.equity)
         lastKey = key
         lastModel = model
         return model

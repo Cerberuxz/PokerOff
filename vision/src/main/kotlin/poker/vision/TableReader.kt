@@ -24,7 +24,9 @@ data class TableState(
     val activeSeats: Set<Seat> = emptySet(),
     /** True when the raise slider is open: it hides the right-hand seat, so that seat is unknown. */
     val sliderOpen: Boolean = false,
-    val hiddenSeats: Set<Seat> = emptySet()
+    val hiddenSeats: Set<Seat> = emptySet(),
+    /** False once you have folded: your own stack label goes dim. */
+    val heroIn: Boolean = true
 )
 
 class TableReader(private val templates: Templates = Templates.load()) {
@@ -95,7 +97,8 @@ class TableReader(private val templates: Templates = Templates.load()) {
         return TableState(
             hero, board, turn, if (turn) buttonLabel(f) else null,
             pot = NumberReader.read(f, POT_BOX, templates.digits)?.toLong(),
-            bets = bets, activeSeats = active.toSet(), sliderOpen = slider, hiddenSeats = hidden
+            bets = bets, activeSeats = active.toSet(), sliderOpen = slider, hiddenSeats = hidden,
+            heroIn = seatActive(f, 1200, 943)
         )
     }
 
