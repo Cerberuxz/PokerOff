@@ -37,6 +37,8 @@ class TableReaderTest {
     @Test fun s09() = check("s09_showdown_kh6c.jpg", "Kh 6c", "4s 7d 6d 2d Js", false, null)
     @Test fun s10() = check("s10_preflop_78s.jpg", "7d 8d", "", true, ButtonLabel.CALL)
     @Test fun s12() = check("s12_slider_174k.jpg", "9c 7d", "Ks 2c 3h", true, ButtonLabel.CHECK)
+    @Test fun s16() = check("s16_slider_438k.jpg", "2d 7c", "", true, ButtonLabel.CALL)
+    @Test fun s17() = check("s17_slider_1p4m.jpg", "2d 7c", "", true, ButtonLabel.CALL)
     @Test fun s11() = check("s11_raise_slider_open.jpg", "Kh 6c", "", true, ButtonLabel.CALL)
 
     @Test fun templatesCoverAllRanks() {

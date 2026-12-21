@@ -38,6 +38,7 @@ class NumbersTest {
     @Test fun s10() = check("s10_preflop_78s.jpg", 0,
         mapOf(Seat.TR to 20000L, Seat.L to 20000L, Seat.HERO to 10000L), setOf(Seat.L, Seat.TR))
     @Test fun s11() = check("s11_raise_slider_open.jpg", 0, mapOf(Seat.TR to 10000L), setOf(Seat.L, Seat.TL, Seat.TR), slider = true)
+    @Test fun s16() = check("s16_slider_438k.jpg", 0, mapOf(Seat.TR to 10000L), setOf(Seat.L, Seat.TL, Seat.TR), slider = true)
     @Test fun s12() = check("s12_slider_174k.jpg", 80000, emptyMap(), setOf(Seat.BL, Seat.TL, Seat.TR), slider = true)
 
     @Test fun sliderFrameIsNotUsedForAdvice() = assertNull(Advisor.toGameState(read("s12_slider_174k.jpg")))

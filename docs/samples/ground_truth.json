@@ -173,6 +173,30 @@
     "CONFIRM"
    ],
    "note": "raise slider open"
+  },
+  {
+   "file": "s16_slider_438k.jpg",
+   "hero": "2d 7c",
+   "board": "",
+   "pot": 0,
+   "buttons": [
+    "FOLD",
+    "CALL",
+    "CONFIRM"
+   ],
+   "note": "raise slider open, preflop"
+  },
+  {
+   "file": "s17_slider_1p4m.jpg",
+   "hero": "2d 7c",
+   "board": "",
+   "pot": 0,
+   "buttons": [
+    "FOLD",
+    "CALL",
+    "CONFIRM"
+   ],
+   "note": "raise slider open, preflop"
   }
  ]
 }

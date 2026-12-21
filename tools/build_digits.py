@@ -11,6 +11,8 @@ TEXTS = [
     ("s13_slider_29400.jpg", SLIDER_BOX, "29,400"),
     ("s14_slider_58500.jpg", SLIDER_BOX, "58,500"),
     ("s15_slider_97300.jpg", SLIDER_BOX, "97,300"),
+    ("s16_slider_438k.jpg", SLIDER_BOX, "438.2K"),
+    ("s17_slider_1p4m.jpg", SLIDER_BOX, "1.4M"),
     ("s12_slider_174k.jpg", POT_BOX, "$80,000"),
     ("s09_showdown_kh6c.jpg", POT_BOX, "72,000"),
     ("s10_preflop_78s.jpg", POT_BOX, "$0"),

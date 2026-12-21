@@ -11,7 +11,7 @@ White-on-dark text boxes at fixed positions -> split into glyphs -> 16x24 bitmap
 Total pot for the engine = pot label + all bets in front of players; toCall = highest bet - your bet.
 
 ## Known gaps / caveats
-- Digit `6` has never been seen: its template is DERIVED from a 9 rotated 180 degrees. Send a screenshot with a 6 in a pot/bet/slider
+- Digit `6` has never been seen (the `M` suffix is now known from a 1.4M slider value): its template is DERIVED from a 9 rotated 180 degrees. Send a screenshot with a 6 in a pot/bet/slider
   value and add it to `tools/build_digits.py` TEXTS.
 - Bet pill positions known for 5 of 6 seats (TR, L, R, BL, hero). The top-left seat's pill has never been seen.
 - Readings are validated on the same screenshots the templates were built from (cross-font test: 41/41 small-text digits matched
@@ -26,6 +26,11 @@ Total pot for the engine = pot label + all bets in front of players; toCall = hi
   `TableReader` -> `AdvicePresenter` -> overlay). Overlay is non-touchable and sits bottom-left, outside the areas the reader uses.
 - Plain Android APIs only (no AndroidX), AGP 8.5.2, compileSdk 34, minSdk 26.
 - Untested on a real device: capture size/rotation handling, overlay position, performance of the pixel copy (~2.6M pixels/frame).
+
+## CI notes
+- The first CI run failed in `android-actions/setup-android` (it tried to install a package named `tools`). The workflow now just accepts
+  the licenses of the SDK preinstalled on GitHub's runners.
+- The raise slider's value bubble can cover a seat's stack label (seen at 1.4M), so seat activity is unreliable while it is open.
 
 ## Next
 1. Run CI (builds tests + APK). Fix compile errors.
