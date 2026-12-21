@@ -1,11 +1,12 @@
 package poker.engine
 
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Monte Carlo equity: your chance of winning (ties split) against N opponents
- * holding uniformly random hands, with the unknown board cards dealt randomly.
- * Cancellable via a time budget.
+ * Your equity (chance to win, ties split) against N opponents holding uniformly random hands.
+ *  - [run]: Monte Carlo with a standard error, an optional sequential stopping rule and a time budget.
+ *  - [exactHeadsUp]: full enumeration against one opponent on the flop, turn or river (no sampling error).
  */
 class EquitySimulator(private val seed: Long? = null) {
 
@@ -13,15 +14,28 @@ class EquitySimulator(private val seed: Long? = null) {
         val equity: Double,
         val win: Double,
         val tie: Double,
-        val iterations: Int
+        val iterations: Int,
+        /** Standard error of [equity]; 0 when [exact]. */
+        val stdErr: Double = 0.0,
+        val exact: Boolean = false
     )
 
+    companion object {
+        /** Do not test the stopping rule before this many samples (the standard error is unreliable on tiny samples). */
+        const val MIN_SAMPLES_BEFORE_STOP = 768
+        private const val BATCH = 256
+    }
+
+    /**
+     * @param stopWhen called every batch with (equity, stdErr); return true when the decision is already clear.
+     */
     fun run(
         hero: IntArray,
         board: IntArray,
         opponents: Int,
         iterations: Int = 20_000,
-        timeBudgetMs: Long = Long.MAX_VALUE
+        timeBudgetMs: Long = Long.MAX_VALUE,
+        stopWhen: ((Double, Double) -> Boolean)? = null
     ): Result {
         require(hero.size == 2) { "Hero needs exactly 2 cards" }
         require(board.size in 0..5 && board.size != 1 && board.size != 2) { "Board must have 0, 3, 4 or 5 cards" }
@@ -45,11 +59,19 @@ class EquitySimulator(private val seed: Long? = null) {
 
         var wins = 0
         var equitySum = 0.0
+        var squareSum = 0.0
         var tieIters = 0
         var done = 0
 
         while (done < iterations) {
-            if (done % 256 == 0 && System.currentTimeMillis() > deadline) break
+            if (done % BATCH == 0) {
+                if (System.currentTimeMillis() > deadline) break
+                if (stopWhen != null && done >= MIN_SAMPLES_BEFORE_STOP) {
+                    val mean = equitySum / done
+                    val variance = maxOf(0.0, squareSum / done - mean * mean)
+                    if (stopWhen(mean, sqrt(variance / done))) break
+                }
+            }
 
             // partial Fisher-Yates: first `need` entries are a random draw
             for (k in 0 until need) {
@@ -69,14 +91,78 @@ class EquitySimulator(private val seed: Long? = null) {
                 if (s > best) { best = s; equalCount = 1 } else if (s == best) equalCount++
             }
 
+            var x = 0.0
             when {
-                heroScore > best -> { wins++; equitySum += 1.0 }
-                heroScore == best -> { tieIters++; equitySum += 1.0 / (equalCount + 1) }
+                heroScore > best -> { wins++; x = 1.0 }
+                heroScore == best -> { tieIters++; x = 1.0 / (equalCount + 1) }
             }
+            equitySum += x
+            squareSum += x * x
             done++
         }
 
         if (done == 0) return Result(0.0, 0.0, 0.0, 0)
-        return Result(equitySum / done, wins.toDouble() / done, tieIters.toDouble() / done, done)
+        val mean = equitySum / done
+        val variance = maxOf(0.0, squareSum / done - mean * mean)
+        return Result(mean, wins.toDouble() / done, tieIters.toDouble() / done, done, sqrt(variance / done))
+    }
+
+    /** Exact equity against ONE random opponent hand, by enumerating every opponent hand and board completion. */
+    fun exactHeadsUp(hero: IntArray, board: IntArray): Result {
+        require(hero.size == 2) { "Hero needs exactly 2 cards" }
+        require(board.size in 3..5) { "Exact mode needs a flop, turn or river" }
+        val known = hero + board
+        require(known.toSet().size == known.size) { "Duplicate cards" }
+
+        val rem = (0 until 52).filter { it !in known }.toIntArray()
+        val full = IntArray(7)
+        full[0] = hero[0]
+        full[1] = hero[1]
+        for (i in board.indices) full[2 + i] = board[i]
+        val opp = IntArray(7)
+        val acc = LongArray(3) // wins, ties, total
+
+        when (5 - board.size) {
+            0 -> {
+                System.arraycopy(full, 2, opp, 2, 5)
+                tally(rem, -1, -1, HandEvaluator.evaluate(full), opp, acc)
+            }
+            1 -> for (r in rem) {
+                full[6] = r
+                System.arraycopy(full, 2, opp, 2, 5)
+                tally(rem, r, -1, HandEvaluator.evaluate(full), opp, acc)
+            }
+            else -> for (i in rem.indices) for (j in i + 1 until rem.size) {
+                full[5] = rem[i]
+                full[6] = rem[j]
+                System.arraycopy(full, 2, opp, 2, 5)
+                tally(rem, rem[i], rem[j], HandEvaluator.evaluate(full), opp, acc)
+            }
+        }
+        val total = acc[2].toDouble()
+        return Result(
+            equity = (acc[0] + 0.5 * acc[1]) / total,
+            win = acc[0] / total,
+            tie = acc[1] / total,
+            iterations = minOf(acc[2], Int.MAX_VALUE.toLong()).toInt(),
+            stdErr = 0.0,
+            exact = true
+        )
+    }
+
+    private fun tally(rem: IntArray, ex1: Int, ex2: Int, heroScore: Int, opp: IntArray, acc: LongArray) {
+        for (i in rem.indices) {
+            val a = rem[i]
+            if (a == ex1 || a == ex2) continue
+            opp[0] = a
+            for (j in i + 1 until rem.size) {
+                val b = rem[j]
+                if (b == ex1 || b == ex2) continue
+                opp[1] = b
+                val s = HandEvaluator.evaluate(opp)
+                acc[2]++
+                if (heroScore > s) acc[0]++ else if (heroScore == s) acc[1]++
+            }
+        }
     }
 }

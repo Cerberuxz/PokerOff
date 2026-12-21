@@ -18,3 +18,7 @@
 - `app` module: foreground screen-capture service (MediaProjection), non-touchable overlay, Start/Stop screen.
 - `AdvicePresenter` (pure Kotlin, tested): turns a read table into the overlay text and caches by situation.
 - CI builds the debug APK and uploads it as an artifact.
+
+### Engine v2
+- Allocation-free evaluator, sequential stopping, exact heads-up enumeration, EV and close-call flag, cheaper turn probe in the app.
+- Sample 26 (56,400 bet) and a real small-font 5.

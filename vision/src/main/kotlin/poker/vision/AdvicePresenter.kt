@@ -20,12 +20,15 @@ class AdvicePresenter(
     private var lastKey: String? = null
     private var lastModel: OverlayModel? = null
 
+    /** Overlay text for "it is not your turn" (used when the cheap turn probe says the buttons are not lit). */
+    fun waiting(): OverlayModel {
+        lastKey = null
+        return OverlayModel("Waiting for your turn", "", Tone.WAIT)
+    }
+
     /** Returns null to mean "leave the overlay as it is" (the raise slider is open). */
     fun present(s: TableState): OverlayModel? {
-        if (!s.heroTurn) {
-            lastKey = null
-            return OverlayModel("Waiting for your turn", "", Tone.WAIT)
-        }
+        if (!s.heroTurn) return waiting()
         if (s.sliderOpen) return null
 
         val missing = ArrayList<String>()
@@ -54,8 +57,11 @@ class AdvicePresenter(
             Action.FOLD -> Tone.FOLD
             else -> Tone.CHECK_CALL
         }
+        val eq = if (a.exact) pct(a.equity) + " exact" else String.format(Locale.US, "%.0f%% ±%.1f", a.equity * 100, a.stdErr * 100)
         val need = if (gs.toCall > 0) " · need " + pct(a.potOdds) else ""
-        val model = OverlayModel(head, "${a.handName} · equity ${pct(a.equity)}$need · ${gs.opponents} opp", tone)
+        val ev = (if (a.ev >= 0) "+" else "") + money(a.ev)
+        val close = if (a.close) " · close call" else ""
+        val model = OverlayModel("$head", "${a.handName} · equity $eq$need · EV $ev · ${gs.opponents} opp$close", tone)
         lastKey = key
         lastModel = model
         return model

@@ -27,6 +27,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.nio.ByteOrder
 import poker.vision.AdvicePresenter
 import poker.vision.Frame
 import poker.vision.OverlayModel
@@ -125,30 +126,40 @@ class CaptureService : Service() {
 
     private fun processFrame() {
         val image = reader?.acquireLatestImage() ?: return
-        val frame = try {
+        var frame: Frame? = null
+        try {
             val w = image.width
             val h = image.height
             val plane = image.planes[0]
-            val buf = plane.buffer
-            val rowStride = plane.rowStride
-            val pixelStride = plane.pixelStride
-            val px = IntArray(w * h)
-            for (y in 0 until h) {
-                var off = y * rowStride
-                for (x in 0 until w) {
-                    val r = buf.get(off).toInt() and 255
-                    val g = buf.get(off + 1).toInt() and 255
-                    val b = buf.get(off + 2).toInt() and 255
-                    px[y * w + x] = (255 shl 24) or (r shl 16) or (g shl 8) or b
-                    off += pixelStride
-                }
+            // RGBA bytes read as little-endian ints: p = R | G<<8 | B<<16 | A<<24
+            val ints = plane.buffer.order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
+            val rowInts = plane.rowStride / 4
+            val sc = w / Frame.REF_WIDTH
+            val y = (TableReader.PROBE_Y * sc).toInt().coerceIn(0, h - 1)
+            fun argb(x: Int): Int {
+                val p = ints.get(y * rowInts + (x * sc).toInt().coerceIn(0, w - 1))
+                return (0xFF shl 24) or ((p and 0xFF) shl 16) or (p and 0xFF00) or ((p shr 16) and 0xFF)
             }
-            Frame(w, h, px)
+            // Cheap probe first: while it is not your turn there is nothing to read.
+            if (TableReader.buttonsLit(argb(TableReader.PROBE_X[0]), argb(TableReader.PROBE_X[1]), argb(TableReader.PROBE_X[2]))) {
+                val px = IntArray(w * h)
+                val row = IntArray(w)
+                for (yy in 0 until h) {
+                    ints.position(yy * rowInts)
+                    ints.get(row, 0, w)
+                    val base = yy * w
+                    for (x in 0 until w) {
+                        val p = row[x]
+                        px[base + x] = (0xFF shl 24) or ((p and 0xFF) shl 16) or (p and 0xFF00) or ((p shr 16) and 0xFF)
+                    }
+                }
+                frame = Frame(w, h, px)
+            }
         } finally {
             image.close()
         }
         val model = try {
-            presenter.present(tableReader.read(frame))
+            if (frame == null) presenter.waiting() else presenter.present(tableReader.read(frame))
         } catch (e: Exception) {
             OverlayModel("Error: " + (e.message ?: e.javaClass.simpleName), "", Tone.ERROR)
         }
@@ -180,6 +191,7 @@ class CaptureService : Service() {
             setTextColor(Color.argb(220, 220, 220, 230))
             textSize = 11f
             visibility = View.GONE
+            maxWidth = (maxOf(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels) * 0.42).toInt()
         }
         box.addView(head)
         box.addView(sub)

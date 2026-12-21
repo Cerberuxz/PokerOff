@@ -37,6 +37,21 @@ Total pot for the engine = pot label + all bets in front of players; toCall = hi
   tolerates font-size differences (min similarity 0.72) but rejects near-ties (margin 0.05); a real small 9 was added.
 - Reader now matches all 25 samples (cards 99/99, digits 95/95, pot/bets/active seats 24/24 in the Python reference).
 
+## Engine v2: faster and more accurate (all statistics, no hand-tuned guesses added)
+- Hand evaluator is allocation-free (bit masks). Verified identical to the old one on 400,000 random hands.
+- Monte Carlo stops as soon as the decision is statistically clear (equity > 3 standard errors from every decision line).
+  Measured on 70 random spots: same action as a 12,000-sample reference in 70/70, using about 2,500 samples on average
+  instead of a fixed 20,000 (roughly 8x less work), and still spending up to 30,000 on close calls.
+- Exact enumeration (no sampling error) when exactly one opponent is left on the flop/turn/river; checked against 60k-sample Monte Carlo.
+- Advice now carries standard error, sample count, EV in chips (equity*pot - (1-equity)*toCall) and a "close call" flag.
+- Screen capture: the app first probes three button pixels and skips the full-frame read while it is not your turn;
+  frame conversion uses bulk int reads instead of per-byte reads.
+- Remaining model limit: opponents are assumed to hold random hands. That ignores what their bets say about their hands.
+  Fixing it needs real data on how these bots play (e.g. record showdown hands against their actions).
+
+## Phone reports so far
+- "Can't read a bet" on 56,400: the small-font 5 had never been seen (a 5 and a 6 look alike). Added; samples now 26.
+
 ## CI notes
 - The first CI run failed in `android-actions/setup-android` (it tried to install a package named `tools`). The workflow now just accepts
   the licenses of the SDK preinstalled on GitHub's runners.

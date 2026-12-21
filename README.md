@@ -14,13 +14,15 @@ It reads the table and tells you **Fold, Call/Check or Raise** using statistics 
 
 ## How the advice is computed
 
-- **Equity**: win chance (ties split) vs. N random opponent hands, ~20k simulated deals, time-budgeted.
+- **Equity**: win chance (ties split) vs. N random opponent hands. Exact enumeration for one opponent after the flop; otherwise
+  Monte Carlo that stops once the decision is statistically clear (3 standard errors), capped at 30k deals and a time budget.
 - **Pot odds**: `toCall / (pot + toCall)`, the break-even equity for a call.
 - **Rule**:
   - `RAISE` if equity >= max(fair share + 0.15, pot odds + 0.15), sized 50 / 75 / 100% of pot by strength
   - else `CHECK` if free
   - else `CALL` if equity >= pot odds + 0.02
   - else `FOLD`
+- **EV** shown in chips: `equity*pot - (1-equity)*toCall`; "close call" is flagged when equity is within 1.5 standard errors of a line.
 - All thresholds live in `DecisionConfig`.
 
 ## Limits

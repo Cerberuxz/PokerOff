@@ -239,6 +239,12 @@
    "board": "3d 2h 7h Td",
    "pot": 180000,
    "note": "table with real player names"
+  },
+  {
+   "file": "s26_bet_56400.jpg",
+   "hero": "Td Js",
+   "board": "7c Ts 2h",
+   "pot": 100000
   }
  ]
 }

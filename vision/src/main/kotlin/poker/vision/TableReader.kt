@@ -34,6 +34,23 @@ class TableReader(private val templates: Templates = Templates.load()) {
         const val SUIT_MIN_SIM = 0.65
         const val MIN_BET_COMPS = 3
 
+        /** Pixel positions (2400x1080 reference) of the FOLD, middle and RAISE button centres. */
+        const val PROBE_Y = 1000
+        val PROBE_X = intArrayOf(1260, 1610, 1960)
+
+        /**
+         * Cheap "is it my turn" check on three packed ARGB pixels, so the app can skip full frames while waiting.
+         * Same colour rule as [heroTurn].
+         */
+        fun buttonsLit(fold: Int, mid: Int, raise: Int): Boolean {
+            fun r(p: Int) = (p shr 16) and 255
+            fun g(p: Int) = (p shr 8) and 255
+            fun b(p: Int) = p and 255
+            return r(fold) > 50 && g(fold) < 40 && b(fold) < 40 &&
+                b(mid) > 50 && r(mid) < 40 && g(mid) < 40 &&
+                g(raise) > 50 && r(raise) < 40 && b(raise) < 40
+        }
+
         // text boxes in the 2400x1080 reference frame: x0, y0, x1, y1
         private val POT_BOX = intArrayOf(1138, 368, 1315, 406)
         private val BET_BOXES = linkedMapOf(
