@@ -13,3 +13,8 @@
 - Pot and bet-pill reading (digit templates), active-opponent detection, raise-slider detection.
 - `Advisor.toGameState`: turns a read table into the engine's `GameState` (null when anything is unknown).
 - Samples 11-15 (raise slider) and digit template builder `tools/build_digits.py`.
+
+### Added (Stage 3)
+- `app` module: foreground screen-capture service (MediaProjection), non-touchable overlay, Start/Stop screen.
+- `AdvicePresenter` (pure Kotlin, tested): turns a read table into the overlay text and caches by situation.
+- CI builds the debug APK and uploads it as an artifact.

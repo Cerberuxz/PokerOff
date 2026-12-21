@@ -10,7 +10,7 @@ It reads the table and tells you **Fold, Call/Check or Raise** using statistics 
 | 1 | Pure Kotlin engine: hand evaluator, equity simulator, decision logic, tests | Done (this repo) |
 | 2a | Screen reader: hero + board cards, your-turn detection, CALL/CHECK label | Done (needs CI run) |
 | 2b | Pot, bets, active opponents, raise-slider detection, `Advisor` (table -> engine input) | Done (needs CI run) |
-| 3 | Android app: MediaProjection capture + floating overlay | Planned |
+| 3 | Android app: MediaProjection capture + floating overlay (`app/`) | Written (needs CI run + device test) |
 
 ## How the advice is computed
 
@@ -44,3 +44,15 @@ vision/   screen reader (pure Kotlin) + glyph templates
 tools/    Python reference + build_templates.py
 docs/     architecture + development status
 ```
+
+## Install the app (from your phone)
+
+1. Push to GitHub; open the **Actions** tab -> latest run -> **Artifacts** -> `poker-advisor-debug-apk` (a zip containing `app-debug.apk`).
+2. Unzip, install the APK (allow "install unknown apps" for your browser/file manager).
+3. Open **Poker Advisor** -> **Start** -> allow *Display over other apps*, then the screen-capture prompt.
+4. Switch to the poker game in landscape. A small box at the bottom-left shows `RAISE ~52,000`, `CALL 10,000`, `CHECK` or `FOLD`
+   with equity and the break-even percentage. It never taps for you.
+5. Stop from the notification or the app.
+
+The box says "Can't read ..." when a card or amount could not be read; decide yourself then.
+The advice is computed when your buttons first appear. While the raise slider is open the box keeps the last advice.

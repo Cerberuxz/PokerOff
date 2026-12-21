@@ -1,3 +1,10 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 rootProject.name = "poker-advisor"
-include(":engine", ":vision")
-// Stage 3 will add: include(":app")
+include(":engine", ":vision", ":app")

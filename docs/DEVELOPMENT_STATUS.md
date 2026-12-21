@@ -21,6 +21,13 @@ Total pot for the engine = pot label + all bets in front of players; toCall = hi
 - Opponent seats are "active" when their yellow stack label is lit; folded and empty seats look the same (both inactive).
 - Calibrated on 2400x1080 only.
 
+## Stage 3 (Android app): written, never compiled or run on a device
+- `app/`: `MainActivity` (permissions + start/stop), `CaptureService` (MediaProjection -> ImageReader -> `Frame` ~1 fps ->
+  `TableReader` -> `AdvicePresenter` -> overlay). Overlay is non-touchable and sits bottom-left, outside the areas the reader uses.
+- Plain Android APIs only (no AndroidX), AGP 8.5.2, compileSdk 34, minSdk 26.
+- Untested on a real device: capture size/rotation handling, overlay position, performance of the pixel copy (~2.6M pixels/frame).
+
 ## Next
-1. Run CI, fix compile/test issues.
-2. Stage 3: Android app (MediaProjection capture, overlay) wiring `TableReader` -> `Advisor` -> `DecisionEngine`.
+1. Run CI (builds tests + APK). Fix compile errors.
+2. Install the APK, try on a live table, report what the overlay says versus the screen (misreads, lag, wrong advice).
+3. Collect more screenshots (digit 6, top-left seat bets, other table themes) and re-run the template builders.

@@ -1,0 +1,41 @@
+package poker.vision
+
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+
+class AdvicePresenterTest {
+    private val reader = TableReader()
+
+    private fun read(name: String): TableState {
+        val img = ImageIO.read(File("../docs/samples/$name"))
+        val px = IntArray(img.width * img.height)
+        img.getRGB(0, 0, img.width, img.height, px, 0, img.width)
+        return reader.read(Frame(img.width, img.height, px))
+    }
+
+    @Test fun notYourTurnWaits() {
+        assertEquals(Tone.WAIT, AdvicePresenter().present(read("s07_turn_not_my_turn.jpg"))!!.tone)
+    }
+
+    @Test fun sliderOpenLeavesOverlayAlone() {
+        assertNull(AdvicePresenter().present(read("s12_slider_174k.jpg")))
+    }
+
+    @Test fun preflopFacingBetGivesAdvice() {
+        val m = assertNotNull(AdvicePresenter().present(read("s10_preflop_78s.jpg")))
+        assertEquals(true, m.tone != Tone.ERROR && m.tone != Tone.WAIT, "got ${m.headline}")
+    }
+
+    @Test fun flopGivesAdviceAndIsCachedWhenUnchanged() {
+        val p = AdvicePresenter()
+        val s = read("s04_flop_check.jpg")
+        val first = assertNotNull(p.present(s))
+        assertEquals(true, first.tone != Tone.ERROR && first.tone != Tone.WAIT, "got ${first.headline}")
+        assertSame(first, p.present(s))
+    }
+}
