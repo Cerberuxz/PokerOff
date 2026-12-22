@@ -227,7 +227,8 @@ def read_number(a, box, templates, min_sim=0.72):
         for sp in seps:
             if sp["y1"] <= base + 2:
                 n_before = sum(1 for d in digits if d["x"] < sp["x"] and chars[digits.index(d)] != "$")
-                point_at = n_before
+                if 1 <= n_before < len(txt):
+                    point_at = n_before
     if point_at is not None:
         txt = txt[:point_at] + "." + txt[point_at:]
     return float(txt) * suffix

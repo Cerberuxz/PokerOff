@@ -245,6 +245,13 @@
    "hero": "Td Js",
    "board": "7c Ts 2h",
    "pot": 100000
+  },
+  {
+   "file": "s28_small_font_158k.jpg",
+   "hero": "8h 7s",
+   "board": "Kd Jd Qs",
+   "pot": 100000,
+   "note": "TR bet 158K in the small font; chip-icon edge must not become a decimal point"
   }
  ]
 }

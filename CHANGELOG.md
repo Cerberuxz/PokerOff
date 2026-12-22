@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+### Fixed
+- "Can't read a bet" on `158K`: the chip icon's edge inside the bet box was taken for a decimal point (read as 0.158K) and the small-font `8` tied with `3`. A decimal point now needs digits on both sides, and small-font `1 5 8 K` templates were added. New sample `s28_small_font_158k.jpg` with tests.
 ### Added (v0.2: auto-play + new look)
 - `AutoPlayService` (accessibility, gestures only): taps FOLD / CALL-CHECK / RAISE, drags and corrects the raise slider (`RaiseMath`, `TableReader.sliderValue/sliderKnobY`).
 - Session stats (`SessionStats`): hands, chips won/lost, VPIP, drawdown; CSV log of every auto move; hero stack reader.

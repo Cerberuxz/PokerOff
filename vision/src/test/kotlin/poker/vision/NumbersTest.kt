@@ -70,6 +70,8 @@ class NumbersTest {
         assertEquals(3, g.board.size)
     }
 
+    @Test fun s28() = check("s28_small_font_158k.jpg", 100000, mapOf(Seat.TR to 158000L), setOf(Seat.L, Seat.BL, Seat.TR))
+
     @Test fun notYourTurnGivesNoAdvice() = assertNull(Advisor.toGameState(read("s07_turn_not_my_turn.jpg")))
 
     @Test fun digitTemplatesIncludeAllDigits() {

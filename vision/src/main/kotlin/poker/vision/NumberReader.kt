@@ -88,7 +88,9 @@ internal object NumberReader {
             // a '.' sits on the baseline, a ',' hangs below it
             for (sp in p.seps) {
                 if (sp.y1 <= base + 2) {
-                    pointAt = p.digits.indices.count { i -> p.digits[i].x < sp.x && chars[i] != '$' }
+                    val before = p.digits.indices.count { i -> p.digits[i].x < sp.x && chars[i] != '$' }
+                    // a real point sits between digits; a chip icon's edge left of the first digit is not one
+                    if (before in 1 until txt.length) pointAt = before
                 }
             }
         }
