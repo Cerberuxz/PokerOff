@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Poker Advisor</string>
+    <string name="a11y_description">Lets Poker Advisor tap Fold, Call, Raise and drag the raise slider for you when Auto-play is switched on. Use it only on offline or play-money tables against bots.</string>
 </resources>

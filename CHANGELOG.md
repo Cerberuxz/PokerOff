@@ -1,6 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+### Added (v0.2: auto-play + new look)
+- `AutoPlayService` (accessibility, gestures only): taps FOLD / CALL-CHECK / RAISE, drags and corrects the raise slider (`RaiseMath`, `TableReader.sliderValue/sliderKnobY`).
+- Session stats (`SessionStats`): hands, chips won/lost, VPIP, drawdown; CSV log of every auto move; hero stack reader.
+- New overlay (accent bar, AUTO badge, stats line), round on-screen AUTO toggle, redesigned start screen.
+- Tests: `RaiseMathTest`, `SessionStatsTest`, `SliderReadTest` (slider value/knob/stack on the real samples).
 ### Added
 - Stage 1 engine: 7-card hand evaluator, Monte Carlo equity simulator, pot-odds decision engine, CLI, unit tests.
 

@@ -72,6 +72,11 @@ class TableReader(private val templates: Templates = Templates.load()) {
             Seat.BL to intArrayOf(480, 916)
         )
 
+        // big value shown at the top of the open raise slider ("30,000", "330.7K")
+        private val SLIDER_VALUE_BOX = intArrayOf(1960, 112, 2135, 172)
+        // your own yellow stack label ("$1M", "$990K")
+        private val STACK_BOX = intArrayOf(1145, 921, 1285, 966)
+
         // origin x, y, tilt degrees, card scale (reference 2400x1080 frame)
         private val HERO_L = doubleArrayOf(1246.0, 800.0, -16.0, 1.5)
         private val HERO_R = doubleArrayOf(1368.0, 762.0, 14.0, 1.4)
@@ -100,6 +105,58 @@ class TableReader(private val templates: Templates = Templates.load()) {
             bets = bets, activeSeats = active.toSet(), sliderOpen = slider, hiddenSeats = hidden,
             heroIn = seatActive(f, 1200, 943)
         )
+    }
+
+    /** Value of the open raise slider (the number at its top), or null when unreadable / slider closed. */
+    fun sliderValue(f: Frame): Long? = NumberReader.read(f, SLIDER_VALUE_BOX, templates.digits)?.toLong()
+
+    /**
+     * Vertical centre (2400x1080 reference pixels) of the orange raise-slider knob, or null when it is not visible.
+     * The knob moves linearly with the amount: bottom = minimum raise, top = all in.
+     */
+    fun sliderKnobY(f: Frame): Double? {
+        val sc = f.scale
+        val x0 = (2010 * sc).toInt().coerceAtLeast(0)
+        val x1 = (2095 * sc).toInt().coerceAtMost(f.width)
+        val y0 = (100 * sc).toInt().coerceAtLeast(0)
+        val y1 = (1000 * sc).toInt().coerceAtMost(f.height)
+        var minY = Int.MAX_VALUE
+        var maxY = -1
+        var n = 0
+        for (y in y0 until y1) for (x in x0 until x1) {
+            val r = f.red(x, y)
+            val g = f.green(x, y)
+            val b = f.blue(x, y)
+            if (r > 200 && g in 110..200 && b < 80) {
+                n++
+                if (y < minY) minY = y
+                if (y > maxY) maxY = y
+            }
+        }
+        if (n < 2000 * sc * sc) return null
+        return (minY + maxY) / 2.0 / sc
+    }
+
+    /**
+     * Your own stack (rounded the way the game shows it, e.g. "$990K"), or null when unreadable.
+     * The label is yellow, so it is first turned into white-on-black for [NumberReader].
+     */
+    fun heroStack(f: Frame): Long? {
+        val sc = f.scale
+        val x0 = (STACK_BOX[0] * sc).toInt().coerceIn(0, f.width)
+        val x1 = (STACK_BOX[2] * sc).toInt().coerceIn(0, f.width)
+        val y0 = (STACK_BOX[1] * sc).toInt().coerceIn(0, f.height)
+        val y1 = (STACK_BOX[3] * sc).toInt().coerceIn(0, f.height)
+        if (x1 <= x0 || y1 <= y0) return null
+        val out = IntArray(f.width * f.height)
+        for (y in y0 until y1) for (x in x0 until x1) {
+            val r = f.red(x, y)
+            val g = f.green(x, y)
+            val b = f.blue(x, y)
+            val yellow = r > 130 && g > 130 && b < 0.45 * r && kotlin.math.abs(r - g) < 45
+            out[y * f.width + x] = if (yellow) -1 else (0xFF shl 24)
+        }
+        return NumberReader.read(Frame(f.width, f.height, out), STACK_BOX, templates.digits)?.toLong()
     }
 
     /** 0 = no pill in the box, null = pill present but unreadable. */

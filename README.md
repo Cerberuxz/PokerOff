@@ -1,7 +1,7 @@
 # Poker Advisor
 
-Suggestion-only assistant for **offline / play-money** Texas Hold'em mobile games.
-It reads the table and tells you **Fold, Call/Check or Raise** using statistics (Monte Carlo equity vs. pot odds), never guesses, and never taps for you.
+Assistant for **offline / play-money** Texas Hold'em mobile games (bots only).
+It reads the table and tells you **Fold, Call/Check or Raise** using statistics (Monte Carlo equity vs. pot odds), never guesses, and - only if you switch **Auto-play** on - makes the move for you.
 
 ## Status
 
@@ -58,3 +58,15 @@ docs/     architecture + development status
 
 The box says "Can't read ..." when a card or amount could not be read; decide yourself then.
 The advice is computed when your buttons first appear. While the raise slider is open the box keeps the last advice.
+
+## Auto-play (v0.2)
+
+For testing the strategy against offline bots. Never use it on real-money or online tables with real players.
+
+1. Install the new APK, open the app, tap the **Auto-play** switch: it opens Android Accessibility settings. Turn on **Poker Advisor auto-play** (this is what allows taps and the slider drag).
+2. Tap **Start**, switch to the game. A round **AUTO ON/OFF** button sits at the bottom-right; tap it to pause or resume without leaving the game.
+3. On your turn it waits until the table is steady (two identical frames), pauses a random 0.5-1.2 s, then taps FOLD / CALL / CHECK, or for a raise: opens the slider, taps *All In* once to learn the slider's maximum, drags the knob to the target, corrects from the number the game shows, and taps CONFIRM. Raises above 85% of the maximum become all-in.
+4. It does nothing when it cannot read the table ("Can't read ..."): the game's own timer will fold for you.
+5. Every auto move is appended to `autoplay_log.csv` (app files folder: `Android/data/poker.advisor.app/files`) with cards, pot, action, equity and stack; the overlay and start screen show hands played, chips won/lost and VPIP.
+
+Reading the results: chip profit over a few dozen hands is mostly luck. Judge after several hundred hands, and remember blinds rise during a game, so compare profit per blind level, not raw chips.

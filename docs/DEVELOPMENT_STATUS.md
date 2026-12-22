@@ -61,3 +61,9 @@ Total pot for the engine = pot label + all bets in front of players; toCall = hi
 1. Run CI (builds tests + APK). Fix compile errors.
 2. Install the APK, try on a live table, report what the overlay says versus the screen (misreads, lag, wrong advice).
 3. Collect more screenshots (digit 6, top-left seat bets, other table themes) and re-run the template builders.
+
+## v0.2 auto-play (written, NOT compiled or run yet)
+- Slider geometry measured from the samples: the knob (x = 2051) moves linearly with the amount; bottom = minimum raise, top = all-in. The value shown at the top of the open slider (box 1960,112-2135,172) read correctly on 7/7 samples in the Python reference; the yellow hero-stack label (box 1145,921-1285,966) reads after a yellow->white conversion.
+- Button centres (2400x1080): FOLD 1395,1023 - CALL/CHECK 1742,1023 - RAISE/CONFIRM 2090,1023; *All In* preset 2215,290.
+- Unknown until a phone test: whether the *All In* preset needs CONFIRM only (assumed), whether drags starting on the knob are accepted at 450 ms, and the button layout when raising is impossible (opponent all-in): then the RAISE button is dim, `heroTurn` is false, and the game's timer folds.
+- Stack readings are rounded by the game ("$990K"), so profit is approximate; blinds rise during a game.

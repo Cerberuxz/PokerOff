@@ -7,13 +7,18 @@ import poker.engine.DecisionEngine
 
 enum class Tone { WAIT, FOLD, CHECK_CALL, RAISE, ERROR }
 
+/** What to actually do on your turn (used by auto-play). [raiseTo] is the total bet to raise to. */
+data class Play(val action: Action, val raiseTo: Long? = null)
+
 /** What the overlay should show. */
 data class OverlayModel(
     val headline: String,
     val detail: String,
     val tone: Tone,
     /** Win chance 0..1 for the bar; null hides it. */
-    val equity: Double? = null
+    val equity: Double? = null,
+    /** The concrete move for your turn; null for waiting / error / premove models. */
+    val play: Play? = null
 )
 
 /**
@@ -71,7 +76,11 @@ class AdvicePresenter(
         val need = if (gs.toCall > 0) " · need " + pct(a.potOdds) else ""
         val ev = (if (a.ev >= 0) "+" else "") + money(a.ev)
         val close = if (a.close) " · close call" else ""
-        val model = OverlayModel(head, "${a.handName} · win $eq$need · EV $ev · ${gs.opponents} opp$close", tone, a.equity)
+        val heroBet = s.bets[Seat.HERO] ?: 0L
+        val raiseTo = if (a.action == Action.RAISE)
+            RaiseMath.raiseTo(gs.pot, heroBet + gs.toCall, gs.toCall, a.raisePotFraction ?: 0.5) else null
+        val model = OverlayModel(head, "${a.handName} · win $eq$need · EV $ev · ${gs.opponents} opp$close", tone, a.equity,
+            Play(a.action, raiseTo))
         lastKey = key
         lastModel = model
         return model
